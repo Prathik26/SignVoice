@@ -1,0 +1,115 @@
+import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp } from "lucide-react";
+import Logo from "./Logo";
+
+const INK = "#1E1B4B";
+const INK_2 = "#322C6D";
+const PAPER = "#F6F4FC";
+const SIGNAL = "#7C6FF0";
+const AMBER = "#5B8DEF";
+const MUTED = "#8D8AB3";
+const CARD_BORDER = "#E4E1F5";
+
+const FEATURES = [
+  { icon: BookOpen, title: "Learn", body: "Structured lessons that build your sign vocabulary." },
+  { icon: ScanEye, title: "Recognition", body: "Your webcam reads your signs and converts them to text or voice." },
+  { icon: Languages, title: "Translation", body: "Turn speech or typed text into sign language demonstrations." },
+  { icon: ListChecks, title: "Quiz", body: "Test what you've learned so far." },
+  { icon: TrendingUp, title: "Progress", body: "Track streaks, accuracy, and signs learned." },
+];
+
+export default function Home({ onGetStarted, onLogin }) {
+  return (
+    <div style={{ minHeight: "100vh", width: "100vw", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+        html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
+        body { display: block !important; place-items: normal !important; }
+      `}</style>
+
+      {/* Nav */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 48px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 20, color: INK }}>
+          <Logo size={34} badge />
+          SignVoice
+        </div>
+        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+          <a
+            href="#contact"
+            style={{ color: MUTED, fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, textDecoration: "none" }}
+          >
+            Contact
+          </a>
+          <button
+            onClick={onLogin}
+            style={{ background: "none", border: "none", color: INK, fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, cursor: "pointer" }}
+          >
+            Log in
+          </button>
+          <button
+            onClick={onGetStarted}
+            style={{ background: INK, color: PAPER, border: "none", borderRadius: 10, padding: "10px 20px", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
+          >
+            Get Started
+          </button>
+        </div>
+      </div>
+
+      {/* Hero */}
+      <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", padding: "64px 24px 56px" }}>
+        <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
+          Learn. Practice. <span style={{ color: SIGNAL }}>Communicate.</span>
+        </h1>
+        <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 32px" }}>
+          SignVoice teaches sign language, recognizes your signs in real time, and
+          translates between sign and speech — all in one place.
+        </p>
+        <button
+          onClick={onGetStarted}
+          style={{ background: SIGNAL, color: PAPER, border: "none", borderRadius: 12, padding: "14px 32px", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15, cursor: "pointer" }}
+        >
+          Get Started — it's free
+        </button>
+      </div>
+
+      {/* Feature cards */}
+      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px 80px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
+          {FEATURES.map((f) => {
+            const Icon = f.icon;
+            return (
+              <div key={f.title} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 22 }}>
+                <div
+                  style={{
+                    width: 40, height: 40, borderRadius: 10,
+                    background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    marginBottom: 14,
+                  }}
+                >
+                  <Icon size={18} color={PAPER} />
+                </div>
+                <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 6 }}>
+                  {f.title}
+                </div>
+                <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>{f.body}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Contact */}
+      <div style={{ background: INK, padding: "48px 24px", textAlign: "center" }} id="contact">
+        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 16, color: PAPER, marginBottom: 8 }}>
+          Get in touch
+        </div>
+        <a
+          href="mailto:hello@signvoice.app"
+          style={{ fontSize: 15, color: SIGNAL, textDecoration: "none" }}
+        >
+          hello@signvoice.app
+        </a>
+      </div>
+    </div>
+  );
+}

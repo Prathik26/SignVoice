@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
- 
+import Logo from "./Logo";
+
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
 const PAPER = "#F6F4FC";
 const SIGNAL = "#7C6FF0";
 const AMBER = "#5B8DEF";
 const MUTED = "#8D8AB3";
- 
+
 // (waveform removed — left panel is text-only)
- 
+
 function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, visible, onToggle }) {
   return (
     <div style={{ position: "relative", marginBottom: 16 }}>
@@ -61,26 +62,26 @@ function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, vis
     </div>
   );
 }
- 
+
 const API_BASE = "http://localhost:5000/api";
- 
-export default function AuthPage({ onAuthSuccess }) {
-  const [mode, setMode] = useState("login");
+
+export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
+  const [mode, setMode] = useState(initialMode);
   const [showPw, setShowPw] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
- 
+
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
- 
+
   const handleSubmit = async () => {
     setError("");
- 
+
     if (mode === "signup" && form.password !== form.confirm) {
       setError("Passwords don't match");
       return;
     }
- 
+
     setLoading(true);
     try {
       const endpoint = mode === "login" ? "/auth/login" : "/auth/signup";
@@ -88,19 +89,19 @@ export default function AuthPage({ onAuthSuccess }) {
         mode === "login"
           ? { email: form.email, password: form.password }
           : { name: form.name, email: form.email, password: form.password };
- 
+
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       const data = await res.json();
- 
+
       if (!res.ok) {
         setError(data.error || "Something went wrong");
         return;
       }
- 
+
       localStorage.setItem("token", data.token);
       if (onAuthSuccess) onAuthSuccess(data.user, data.token);
     } catch (err) {
@@ -109,7 +110,7 @@ export default function AuthPage({ onAuthSuccess }) {
       setLoading(false);
     }
   };
- 
+
   return (
     <div
       style={{
@@ -127,7 +128,7 @@ export default function AuthPage({ onAuthSuccess }) {
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; text-align: left; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
- 
+
       {/* Left panel */}
       <div
         style={{
@@ -146,6 +147,9 @@ export default function AuthPage({ onAuthSuccess }) {
         <div>
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
               fontFamily: "'Space Grotesk', sans-serif",
               fontWeight: 700,
               fontSize: 22,
@@ -153,13 +157,14 @@ export default function AuthPage({ onAuthSuccess }) {
               color: PAPER,
             }}
           >
+            <Logo size={30} />
             SignVoice
           </div>
           <p style={{ color: MUTED, fontSize: 14, marginTop: 8, maxWidth: 260, lineHeight: 1.6 }}>
             Bringing communication through sign language.
           </p>
         </div>
- 
+
         <div
           style={{
             fontFamily: "'Space Grotesk', sans-serif",
@@ -173,7 +178,7 @@ export default function AuthPage({ onAuthSuccess }) {
           <div>Practice.</div>
           <div style={{ color: SIGNAL }}>Communicate.</div>
         </div>
- 
+
         <div style={{ maxWidth: 280 }}>
           <div
             style={{
@@ -201,7 +206,7 @@ export default function AuthPage({ onAuthSuccess }) {
             — Ananya, SignVoice learner
           </div>
         </div>
- 
+
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span
             style={{
@@ -218,7 +223,7 @@ export default function AuthPage({ onAuthSuccess }) {
           </span>
         </div>
       </div>
- 
+
       {/* Right panel */}
       <div
         style={{
@@ -254,7 +259,7 @@ export default function AuthPage({ onAuthSuccess }) {
               </button>
             ))}
           </div>
- 
+
           <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
@@ -263,7 +268,7 @@ export default function AuthPage({ onAuthSuccess }) {
               ? "Log in to continue learning and practicing."
               : "Start learning sign language today."}
           </p>
- 
+
           {mode === "signup" && (
             <Field icon={User} type="text" placeholder="Full name" value={form.name} onChange={update("name")} />
           )}
@@ -281,7 +286,7 @@ export default function AuthPage({ onAuthSuccess }) {
           {mode === "signup" && (
             <Field icon={Lock} type="password" placeholder="Confirm password" value={form.confirm} onChange={update("confirm")} />
           )}
- 
+
           {mode === "login" && (
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 20, marginTop: -4 }}>
               <a href="#" style={{ fontSize: 13, color: SIGNAL, textDecoration: "none" }}>
@@ -289,13 +294,13 @@ export default function AuthPage({ onAuthSuccess }) {
               </a>
             </div>
           )}
- 
+
           {error && (
             <p style={{ color: "#D14343", fontSize: 13, marginBottom: 14, marginTop: -6 }}>
               {error}
             </p>
           )}
- 
+
           <button
             onClick={handleSubmit}
             disabled={loading}
@@ -324,7 +329,7 @@ export default function AuthPage({ onAuthSuccess }) {
             {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
             {!loading && <ArrowRight size={16} />}
           </button>
- 
+
           <p style={{ textAlign: "center", fontSize: 13, color: MUTED, marginTop: 22 }}>
             {mode === "login" ? "New to SignVoice?" : "Already have an account?"}{" "}
             <button
@@ -336,7 +341,7 @@ export default function AuthPage({ onAuthSuccess }) {
           </p>
         </div>
       </div>
- 
+
       <style>{`
         @media (max-width: 760px) {
           .signvoice-left { display: none; }
@@ -345,5 +350,3 @@ export default function AuthPage({ onAuthSuccess }) {
     </div>
   );
 }
- 
-
