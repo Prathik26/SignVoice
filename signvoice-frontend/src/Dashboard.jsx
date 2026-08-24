@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp, LogOut, LayoutGrid } from "lucide-react";
-import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer } from "recharts";
+import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp, LogOut, LayoutGrid, User as UserIcon } from "lucide-react";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -43,7 +43,7 @@ const PROGRESS_DATA = [
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
-export default function Dashboard({ onLogout }) {
+export default function Dashboard({ onLogout, onNavigateProfile }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,7 +74,7 @@ export default function Dashboard({ onLogout }) {
   return (
     <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
@@ -92,7 +92,7 @@ export default function Dashboard({ onLogout }) {
           boxSizing: "border-box",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 19, color: PAPER, padding: "0 10px", marginBottom: 36 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, padding: "0 10px", marginBottom: 36 }}>
           <Logo size={26} />
           SignVoice
         </div>
@@ -119,6 +119,19 @@ export default function Dashboard({ onLogout }) {
                   fontWeight: isActive ? 600 : 400,
                   cursor: "pointer",
                   textAlign: "left",
+                  transition: "background 0.15s, color 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = "rgba(124,111,240,0.12)";
+                    e.currentTarget.style.color = PAPER;
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = "transparent";
+                    e.currentTarget.style.color = MUTED;
+                  }
                 }}
               >
                 <Icon size={17} />
@@ -127,6 +140,28 @@ export default function Dashboard({ onLogout }) {
             );
           })}
         </div>
+
+        <button
+          onClick={onNavigateProfile}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "10px 12px",
+            borderRadius: 10,
+            border: "none",
+            background: "transparent",
+            color: MUTED,
+            fontSize: 14,
+            fontFamily: "Inter, sans-serif",
+            cursor: "pointer",
+            textAlign: "left",
+            marginBottom: 4,
+          }}
+        >
+          <UserIcon size={17} />
+          {user?.name?.split(" ")[0] || "Profile"}
+        </button>
 
         <button
           onClick={handleLogout}
@@ -157,7 +192,7 @@ export default function Dashboard({ onLogout }) {
           <p style={{ color: "#D14343" }}>{error}</p>
         ) : (
           <>
-            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 26, fontWeight: 700, color: INK, margin: "0 0 4px" }}>
+            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, fontWeight: 700, color: INK, margin: "0 0 4px" }}>
               Welcome back, {user?.name?.split(" ")[0] || "there"}
             </h1>
             <p style={{ color: MUTED, fontSize: 14, margin: "0 0 28px" }}>Here's where you left off.</p>
@@ -177,7 +212,7 @@ export default function Dashboard({ onLogout }) {
           }}
         >
           <div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 19, color: PAPER, marginBottom: 6 }}>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, marginBottom: 6 }}>
               Continue learning
             </div>
             <div style={{ fontSize: 13, color: MUTED }}>Pick up your next lesson — no progress yet, start when ready.</div>
@@ -189,7 +224,7 @@ export default function Dashboard({ onLogout }) {
               border: "none",
               borderRadius: 10,
               padding: "10px 20px",
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "'Playfair Display', serif",
               fontWeight: 600,
               fontSize: 14,
               cursor: "pointer",
@@ -205,7 +240,7 @@ export default function Dashboard({ onLogout }) {
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
             {STATS.map((stat) => (
               <div key={stat.label} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px" }}>
-                <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
                 <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>{stat.label}</div>
               </div>
             ))}
@@ -222,11 +257,11 @@ export default function Dashboard({ onLogout }) {
               flexDirection: "column",
             }}
           >
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 4 }}>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 4 }}>
               Signs learned
             </div>
-            <div style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Out of the full sign vocabulary</div>
-            <div style={{ height: 140 }}>
+            <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>Out of the full sign vocabulary</div>
+            <div style={{ width: 120, height: 120, margin: "0 auto" }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -235,26 +270,31 @@ export default function Dashboard({ onLogout }) {
                     nameKey="name"
                     innerRadius={38}
                     outerRadius={56}
-                    paddingAngle={2}
+                    startAngle={90}
+                    endAngle={-270}
                   >
                     {PROGRESS_DATA.map((entry, i) => (
                       <Cell key={entry.name} fill={PROGRESS_COLORS[i]} stroke="none" />
                     ))}
                   </Pie>
                   <Tooltip />
-                  <Legend
-                    iconType="circle"
-                    iconSize={8}
-                    formatter={(value) => <span style={{ fontSize: 12, color: MUTED }}>{value}</span>}
-                  />
                 </PieChart>
               </ResponsiveContainer>
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 10 }}>
+              {PROGRESS_DATA.map((entry, i) => (
+                <div key={entry.name} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: PROGRESS_COLORS[i], display: "inline-block" }} />
+                  <span style={{ fontSize: 12, color: MUTED }}>{entry.name}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
+
         {/* Module list — horizontal rows instead of a grid */}
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
           Modules
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -275,10 +315,23 @@ export default function Dashboard({ onLogout }) {
                   textAlign: "left",
                   fontFamily: "inherit",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = SIGNAL)}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = CARD_BORDER)}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = SIGNAL;
+                  const badge = e.currentTarget.querySelector(".mod-icon-badge");
+                  if (badge) badge.style.background = SIGNAL;
+                  const icon = e.currentTarget.querySelector("svg");
+                  if (icon) icon.style.color = PAPER;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = CARD_BORDER;
+                  const badge = e.currentTarget.querySelector(".mod-icon-badge");
+                  if (badge) badge.style.background = PAPER;
+                  const icon = e.currentTarget.querySelector("svg");
+                  if (icon) icon.style.color = SIGNAL;
+                }}
               >
                 <div
+                  className="mod-icon-badge"
                   style={{
                     width: 36,
                     height: 36,
@@ -288,12 +341,13 @@ export default function Dashboard({ onLogout }) {
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
+                    transition: "background 0.15s",
                   }}
                 >
-                  <Icon size={17} color={SIGNAL} />
+                  <Icon size={17} color={SIGNAL} style={{ transition: "color 0.15s" }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14.5, color: INK }}>{mod.title}</div>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14.5, color: INK }}>{mod.title}</div>
                   <div style={{ fontSize: 12.5, color: MUTED, marginTop: 1 }}>{mod.body}</div>
                 </div>
               </button>

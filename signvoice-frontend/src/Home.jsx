@@ -21,33 +21,33 @@ export default function Home({ onGetStarted, onLogin }) {
   return (
     <div style={{ minHeight: "100vh", width: "100vw", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
       {/* Nav */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 48px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 20, color: INK }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 20, color: INK }}>
           <Logo size={34} badge />
           SignVoice
         </div>
         <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
           <a
             href="#contact"
-            style={{ color: MUTED, fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, textDecoration: "none" }}
+            style={{ color: MUTED, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, textDecoration: "none" }}
           >
             Contact
           </a>
           <button
             onClick={onLogin}
-            style={{ background: "none", border: "none", color: INK, fontSize: 14, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: INK, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, cursor: "pointer" }}
           >
             Log in
           </button>
           <button
             onClick={onGetStarted}
-            style={{ background: INK, color: PAPER, border: "none", borderRadius: 10, padding: "10px 20px", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
+            style={{ background: INK, color: PAPER, border: "none", borderRadius: 10, padding: "10px 20px", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
           >
             Get Started
           </button>
@@ -56,8 +56,8 @@ export default function Home({ onGetStarted, onLogin }) {
 
       {/* Hero */}
       <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", padding: "64px 24px 56px" }}>
-        <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
-          Learn. Practice. <span style={{ color: SIGNAL }}>Communicate.</span>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
+          Learn. <span style={{ color: "#4E4599" }}>Practice.</span> <span style={{ color: SIGNAL }}>Communicate.</span>
         </h1>
         <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 32px" }}>
           SignVoice teaches sign language, recognizes your signs in real time, and
@@ -65,7 +65,7 @@ export default function Home({ onGetStarted, onLogin }) {
         </p>
         <button
           onClick={onGetStarted}
-          style={{ background: SIGNAL, color: PAPER, border: "none", borderRadius: 12, padding: "14px 32px", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15, cursor: "pointer" }}
+          style={{ background: SIGNAL, color: PAPER, border: "none", borderRadius: 12, padding: "14px 32px", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, cursor: "pointer" }}
         >
           Get Started — it's free
         </button>
@@ -77,18 +77,31 @@ export default function Home({ onGetStarted, onLogin }) {
           {FEATURES.map((f) => {
             const Icon = f.icon;
             return (
-              <div key={f.title} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 22 }}>
+              <div
+                key={f.title}
+                style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 22, transition: "border-color 0.15s" }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = SIGNAL;
+                  e.currentTarget.querySelector(".feature-badge").style.transform = "scale(1.08)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = CARD_BORDER;
+                  e.currentTarget.querySelector(".feature-badge").style.transform = "scale(1)";
+                }}
+              >
                 <div
+                  className="feature-badge"
                   style={{
                     width: 40, height: 40, borderRadius: 10,
                     background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     marginBottom: 14,
+                    transition: "transform 0.15s",
                   }}
                 >
                   <Icon size={18} color={PAPER} />
                 </div>
-                <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 6 }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 6 }}>
                   {f.title}
                 </div>
                 <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>{f.body}</div>
@@ -100,7 +113,7 @@ export default function Home({ onGetStarted, onLogin }) {
 
       {/* Contact */}
       <div style={{ background: INK, padding: "48px 24px", textAlign: "center" }} id="contact">
-        <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 16, color: PAPER, marginBottom: 8 }}>
+        <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16, color: PAPER, marginBottom: 8 }}>
           Get in touch
         </div>
         <a

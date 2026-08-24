@@ -123,7 +123,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         @keyframes pulse { 0%,100% { opacity: 0.55; r: 5; } 50% { opacity: 1; r: 7; } }
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; text-align: left; }
         body { display: block !important; place-items: normal !important; }
@@ -150,7 +150,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               display: "flex",
               alignItems: "center",
               gap: 10,
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "'Playfair Display', serif",
               fontWeight: 700,
               fontSize: 22,
               letterSpacing: "0.02em",
@@ -167,7 +167,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
 
         <div
           style={{
-            fontFamily: "'Space Grotesk', sans-serif",
+            fontFamily: "'Playfair Display', serif",
             fontWeight: 700,
             fontSize: 40,
             lineHeight: 1.15,
@@ -175,14 +175,14 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
           }}
         >
           <div>Learn.</div>
-          <div>Practice.</div>
+          <div style={{ color: "#4E4599" }}>Practice.</div>
           <div style={{ color: SIGNAL }}>Communicate.</div>
         </div>
 
         <div style={{ maxWidth: 280 }}>
           <div
             style={{
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "'Playfair Display', serif",
               fontSize: 42,
               lineHeight: 0.5,
               color: SIGNAL,
@@ -202,8 +202,8 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
           >
             I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
           </p>
-          <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Space Grotesk', sans-serif" }}>
-            — Ananya, SignVoice learner
+          <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
+            — Lolakshi, SignVoice learner
           </div>
         </div>
 
@@ -218,7 +218,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               animation: "pulse 2.8s ease-in-out infinite",
             }}
           />
-          <span style={{ color: MUTED, fontSize: 12, letterSpacing: "0.04em", fontFamily: "'Space Grotesk', sans-serif" }}>
+          <span style={{ color: MUTED, fontSize: 12, letterSpacing: "0.04em", fontFamily: "'Playfair Display', serif" }}>
             recognizing gestures in real time
           </span>
         </div>
@@ -246,7 +246,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
                   border: "none",
                   cursor: "pointer",
                   padding: "0 0 14px",
-                  fontFamily: "'Space Grotesk', sans-serif",
+                  fontFamily: "'Playfair Display', serif",
                   fontWeight: 600,
                   fontSize: 15,
                   color: mode === m ? INK : MUTED,
@@ -260,7 +260,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
             ))}
           </div>
 
-          <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
+          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
           <p style={{ color: MUTED, fontSize: 14, margin: "0 0 28px" }}>
@@ -311,7 +311,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               color: PAPER,
               border: "none",
               borderRadius: 10,
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "'Playfair Display', serif",
               fontWeight: 600,
               fontSize: 15,
               cursor: loading ? "default" : "pointer",
