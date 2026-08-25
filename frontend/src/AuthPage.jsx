@@ -382,7 +382,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
 
       <style>{`
         @media (max-width: 760px) {
-          .signvoice-left { display: none; }
+          .signvoice-left { display: none !important; }
         }
       `}</style>
     </div>
