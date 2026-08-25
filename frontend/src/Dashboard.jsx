@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
-import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp, LogOut, LayoutGrid, User as UserIcon } from "lucide-react";
+import { ScanEye, Languages, ListChecks, TrendingUp, LayoutGrid } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import Logo from "./Logo";
+import LogoutIcon from "@/components/ui/logout-icon";
+import LayoutDashboardIcon from "@/components/ui/layout-dashboard-icon";
+import BookIcon from "@/components/ui/book-icon";
+import UserIcon from "@/components/ui/user-icon";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -14,8 +18,8 @@ const CARD_BORDER = "#E4E1F5";
 const API_BASE = "http://localhost:5000/api";
 
 const NAV_ITEMS = [
-  { key: "dashboard", icon: LayoutGrid, label: "Dashboard" },
-  { key: "learn", icon: BookOpen, label: "Learn" },
+  { key: "dashboard", icon: LayoutDashboardIcon, label: "Dashboard" },
+  { key: "learn", icon: BookIcon, label: "Learn" },
   { key: "recognition", icon: ScanEye, label: "Recognition" },
   { key: "translation", icon: Languages, label: "Translation" },
   { key: "quiz", icon: ListChecks, label: "Quiz" },
@@ -23,7 +27,7 @@ const NAV_ITEMS = [
 ];
 
 const MODULES = [
-  { key: "learn", icon: BookOpen, title: "Learn", body: "Structured lessons that build your sign vocabulary." },
+  { key: "learn", icon: BookIcon, title: "Learn", body: "Structured lessons that build your sign vocabulary." },
   { key: "recognition", icon: ScanEye, title: "Recognition", body: "Your webcam reads your signs and converts them to text or voice." },
   { key: "translation", icon: Languages, title: "Translation", body: "Turn speech or typed text into sign language demonstrations." },
   { key: "quiz", icon: ListChecks, title: "Quiz", body: "Test what you've learned so far." },
@@ -38,8 +42,8 @@ const STATS = [
 
 // Placeholder split — swap for real numbers once Progress Tracking returns actual data.
 const PROGRESS_DATA = [
-  { name: "Learned", value: 12 },
-  { name: "Remaining", value: 88 },
+  { name: "Learned", value: 0 },
+  { name: "Remaining", value: 100 },
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
@@ -48,6 +52,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [active, setActive] = useState("dashboard");
+  const [hoveredModule, setHoveredModule] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -179,7 +184,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
             textAlign: "left",
           }}
         >
-          <LogOut size={17} />
+          <LogoutIcon size={17} color={MUTED} />
           Log out
         </button>
       </div>
@@ -239,7 +244,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
         <div style={{ display: "flex", gap: 16, marginBottom: 32, alignItems: "stretch" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
             {STATS.map((stat) => (
-              <div key={stat.label} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px" }}>
+              <div key={stat.label} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 1px 3px rgba(30,27,75,0.06)" }}>
                 <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
                 <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>{stat.label}</div>
               </div>
@@ -255,6 +260,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
               padding: "16px 18px",
               display: "flex",
               flexDirection: "column",
+              boxShadow: "0 1px 3px rgba(30,27,75,0.06)",
             }}
           >
             <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 4 }}>
@@ -300,43 +306,36 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {MODULES.map((mod) => {
             const Icon = mod.icon;
+            const isHovered = hoveredModule === mod.key;
             return (
               <button
                 key={mod.key}
+                onMouseEnter={() => setHoveredModule(mod.key)}
+                onMouseLeave={() => setHoveredModule(null)}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 16,
                   background: "#FFFFFF",
-                  border: `1px solid ${CARD_BORDER}`,
+                  border: `1px solid ${isHovered ? SIGNAL : CARD_BORDER}`,
                   borderRadius: 12,
                   padding: "14px 18px",
                   cursor: "pointer",
                   textAlign: "left",
                   fontFamily: "inherit",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = SIGNAL;
-                  const badge = e.currentTarget.querySelector(".mod-icon-badge");
-                  if (badge) badge.style.background = SIGNAL;
-                  const icon = e.currentTarget.querySelector("svg");
-                  if (icon) icon.style.color = PAPER;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = CARD_BORDER;
-                  const badge = e.currentTarget.querySelector(".mod-icon-badge");
-                  if (badge) badge.style.background = PAPER;
-                  const icon = e.currentTarget.querySelector("svg");
-                  if (icon) icon.style.color = SIGNAL;
+                  transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
+                  boxShadow: isHovered
+                    ? "0 6px 16px rgba(30,27,75,0.12)"
+                    : "0 1px 3px rgba(30,27,75,0.06)",
+                  transform: isHovered ? "translateY(-1px)" : "translateY(0)",
                 }}
               >
                 <div
-                  className="mod-icon-badge"
                   style={{
                     width: 36,
                     height: 36,
                     borderRadius: 9,
-                    background: PAPER,
+                    background: isHovered ? SIGNAL : PAPER,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -344,7 +343,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
                     transition: "background 0.15s",
                   }}
                 >
-                  <Icon size={17} color={SIGNAL} style={{ transition: "color 0.15s" }} />
+                  <Icon size={17} color={isHovered ? PAPER : SIGNAL} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14.5, color: INK }}>{mod.title}</div>

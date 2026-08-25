@@ -35,9 +35,17 @@ function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, vis
           outline: "none",
           background: "#FFFFFF",
           color: INK,
+          boxShadow: "0 1px 2px rgba(30,27,75,0.04)",
+          transition: "border-color 0.15s, box-shadow 0.15s",
         }}
-        onFocus={(e) => (e.target.style.borderColor = SIGNAL)}
-        onBlur={(e) => (e.target.style.borderColor = "#DEDBF0")}
+        onFocus={(e) => {
+          e.target.style.borderColor = SIGNAL;
+          e.target.style.boxShadow = "0 0 0 3px rgba(124,111,240,0.15)";
+        }}
+        onBlur={(e) => {
+          e.target.style.borderColor = "#DEDBF0";
+          e.target.style.boxShadow = "0 1px 2px rgba(30,27,75,0.04)";
+        }}
       />
       {showToggle && (
         <button
@@ -197,11 +205,24 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               lineHeight: 1.6,
               color: PAPER,
               fontStyle: "italic",
-              margin: "8px 0 14px",
+              margin: "8px 0 0",
             }}
           >
             I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
           </p>
+          <div
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              fontSize: 42,
+              lineHeight: 0.5,
+              color: SIGNAL,
+              opacity: 0.6,
+              textAlign: "right",
+              margin: "0 0 6px",
+            }}
+          >
+            "
+          </div>
           <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
             — Lolakshi, SignVoice learner
           </div>
@@ -253,6 +274,12 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
                   borderBottom: mode === m ? `2px solid ${SIGNAL}` : "2px solid transparent",
                   marginBottom: -1,
                   transition: "color 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  if (mode !== m) e.currentTarget.style.color = INK;
+                }}
+                onMouseLeave={(e) => {
+                  if (mode !== m) e.currentTarget.style.color = MUTED;
                 }}
               >
                 {m === "login" ? "Log in" : "Sign up"}
@@ -321,10 +348,21 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               justifyContent: "center",
               gap: 8,
               marginTop: mode === "signup" ? 8 : 0,
-              transition: "background 0.15s",
+              transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
+              boxShadow: "0 2px 6px rgba(30,27,75,0.18)",
             }}
-            onMouseEnter={(e) => !loading && (e.currentTarget.style.background = INK_2)}
-            onMouseLeave={(e) => !loading && (e.currentTarget.style.background = INK)}
+            onMouseEnter={(e) => {
+              if (loading) return;
+              e.currentTarget.style.background = INK_2;
+              e.currentTarget.style.boxShadow = "0 6px 16px rgba(30,27,75,0.28)";
+              e.currentTarget.style.transform = "translateY(-1px)";
+            }}
+            onMouseLeave={(e) => {
+              if (loading) return;
+              e.currentTarget.style.background = INK;
+              e.currentTarget.style.boxShadow = "0 2px 6px rgba(30,27,75,0.18)";
+              e.currentTarget.style.transform = "translateY(0)";
+            }}
           >
             {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
             {!loading && <ArrowRight size={16} />}
