@@ -137,30 +137,6 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      <button
-        onClick={onBackHome}
-        style={{
-          position: "fixed",
-          top: 20,
-          left: 20,
-          zIndex: 10,
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          background: "rgba(30,27,75,0.45)",
-          backdropFilter: "blur(6px)",
-          border: "1px solid rgba(255,255,255,0.18)",
-          borderRadius: 20,
-          padding: "6px 14px",
-          color: PAPER,
-          fontSize: 13,
-          fontWeight: 500,
-          cursor: "pointer",
-        }}
-      >
-        ← Back to home
-      </button>
-
       {/* Left panel */}
       <div
         style={{
@@ -170,7 +146,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "80px 44px 48px",
+          padding: "48px 44px",
           boxSizing: "border-box",
           textAlign: "left",
         }}
@@ -285,6 +261,23 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
         }}
       >
         <div style={{ width: "100%", maxWidth: 380 }}>
+          <button
+            onClick={onBackHome}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              background: "none",
+              border: "none",
+              color: MUTED,
+              fontSize: 13,
+              cursor: "pointer",
+              padding: 0,
+              marginBottom: 20,
+            }}
+          >
+            ← Back to home
+          </button>
           <div style={{ display: "flex", marginBottom: 28, borderBottom: "1px solid #DEDBF0" }}>
             {["login", "signup"].map((m) => (
               <button
