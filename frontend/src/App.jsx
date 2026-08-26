@@ -4,17 +4,39 @@ import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import Profile from "./Profile";
 
+
+const API_BASE = "http://localhost:5000/api";
+
 function App() {
-  // "home" | "auth" | "dashboard" | "profile"
+  // "home" | "auth" | "dashboard" | "profile" | "admin"
   const [view, setView] = useState("home");
   const [authMode, setAuthMode] = useState("login");
+  const [checkingSession, setCheckingSession] = useState(true);
 
-  // If already logged in (token saved from a previous visit), skip straight to the dashboard.
+  // If already logged in (token saved from a previous visit), check the account
+  // and skip straight to the right page instead of bouncing through login again.
   useEffect(() => {
-    if (localStorage.getItem("token")) {
-      setView("dashboard");
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setCheckingSession(false);
+      return;
     }
+    fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => setView(data.user.is_admin ? "admin" : "dashboard"))
+      .catch(() => localStorage.removeItem("token"))
+      .finally(() => setCheckingSession(false));
   }, []);
+
+  const handleAuthSuccess = (user) => {
+    setView(user?.is_admin ? "admin" : "dashboard");
+  };
+
+  if (checkingSession) return null;
+
+  if (view === "admin") {
+    return <Admin onLogout={() => setView("home")} />;
+  }
 
   if (view === "profile") {
     return (
@@ -38,7 +60,8 @@ function App() {
     return (
       <AuthPage
         initialMode={authMode}
-        onAuthSuccess={() => setView("dashboard")}
+        onAuthSuccess={handleAuthSuccess}
+        onBackHome={() => setView("home")}
       />
     );
   }
