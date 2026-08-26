@@ -73,7 +73,7 @@ function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, vis
 
 const API_BASE = "http://localhost:5000/api";
 
-export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
+export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "login" }) {
   const [mode, setMode] = useState(initialMode);
   const [showPw, setShowPw] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
@@ -153,7 +153,8 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
         className="signvoice-left"
       >
         <div>
-          <div
+          <button
+            onClick={onBackHome}
             style={{
               display: "flex",
               alignItems: "center",
@@ -163,11 +164,15 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
               fontSize: 22,
               letterSpacing: "0.02em",
               color: PAPER,
+              background: "none",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
             }}
           >
             <Logo size={30} />
             SignVoice
-          </div>
+          </button>
           <p style={{ color: MUTED, fontSize: 14, marginTop: 8, maxWidth: 260, lineHeight: 1.6 }}>
             Bringing communication through sign language.
           </p>
@@ -183,7 +188,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
           }}
         >
           <div>Learn.</div>
-          <div style={{ color: "#4E4599" }}>Practice.</div>
+          <div style={{ color: "#9B92DE" }}>Practice.</div>
           <div style={{ color: SIGNAL }}>Communicate.</div>
         </div>
 
@@ -256,6 +261,23 @@ export default function AuthPage({ onAuthSuccess, initialMode = "login" }) {
         }}
       >
         <div style={{ width: "100%", maxWidth: 380 }}>
+          <button
+            onClick={onBackHome}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              background: "none",
+              border: "none",
+              color: MUTED,
+              fontSize: 13,
+              cursor: "pointer",
+              padding: 0,
+              marginBottom: 20,
+            }}
+          >
+            ← Back to home
+          </button>
           <div style={{ display: "flex", marginBottom: 28, borderBottom: "1px solid #DEDBF0" }}>
             {["login", "signup"].map((m) => (
               <button

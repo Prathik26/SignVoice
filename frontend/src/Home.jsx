@@ -188,6 +188,35 @@ export default function Home({ onGetStarted, onLogin }) {
         </div>
       </div>
 
+      {/* Testimonial */}
+      <div style={{ maxWidth: 560, margin: "0 auto", textAlign: "center", padding: "20px 24px 80px" }}>
+        <div
+          style={{
+            fontFamily: "'Playfair Display', serif",
+            fontSize: 48,
+            lineHeight: 0.5,
+            color: SIGNAL,
+            opacity: 0.5,
+          }}
+        >
+          "
+        </div>
+        <p
+          style={{
+            fontSize: 18,
+            lineHeight: 1.6,
+            color: INK,
+            fontStyle: "italic",
+            margin: "8px 0 14px",
+          }}
+        >
+          I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
+        </p>
+        <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
+          — Lolakshi, SignVoice learner
+        </div>
+      </div>
+
       {/* Contact */}
       <div style={{ background: INK, padding: "48px 24px", textAlign: "center" }} id="contact">
         <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16, color: PAPER, marginBottom: 8 }}>
