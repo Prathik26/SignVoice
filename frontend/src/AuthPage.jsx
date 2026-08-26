@@ -169,7 +169,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "48px 44px",
+          padding: "80px 44px 48px",
           boxSizing: "border-box",
           textAlign: "left",
         }}
