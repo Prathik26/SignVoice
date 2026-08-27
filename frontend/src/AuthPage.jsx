@@ -192,6 +192,47 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           <div style={{ color: SIGNAL }}>Communicate.</div>
         </div>
 
+        <div style={{ maxWidth: 280 }}>
+          <div
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              fontSize: 42,
+              lineHeight: 0.5,
+              color: SIGNAL,
+              opacity: 0.6,
+            }}
+          >
+            "
+          </div>
+          <p
+            style={{
+              fontSize: 16,
+              lineHeight: 1.6,
+              color: PAPER,
+              fontStyle: "italic",
+              margin: "8px 0 0",
+            }}
+          >
+            I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
+          </p>
+          <div
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              fontSize: 42,
+              lineHeight: 0.5,
+              color: SIGNAL,
+              opacity: 0.6,
+              textAlign: "right",
+              margin: "0 0 6px",
+            }}
+          >
+            "
+          </div>
+          <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
+            — Lolakshi, SignVoice learner
+          </div>
+        </div>
+
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span
             style={{
