@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, ScanEye } from "lucide-react";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -192,44 +192,28 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           <div style={{ color: SIGNAL }}>Communicate.</div>
         </div>
 
-        <div style={{ maxWidth: 280 }}>
+        <div style={{ maxWidth: 280, display: "flex", gap: 14, alignItems: "flex-start" }}>
           <div
             style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: 42,
-              lineHeight: 0.5,
-              color: SIGNAL,
-              opacity: 0.6,
+              width: 40,
+              height: 40,
+              borderRadius: 10,
+              background: "rgba(124,111,240,0.18)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
             }}
           >
-            "
+            <ScanEye size={18} color={SIGNAL} />
           </div>
-          <p
-            style={{
-              fontSize: 16,
-              lineHeight: 1.6,
-              color: PAPER,
-              fontStyle: "italic",
-              margin: "8px 0 0",
-            }}
-          >
-            I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
-          </p>
-          <div
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: 42,
-              lineHeight: 0.5,
-              color: SIGNAL,
-              opacity: 0.6,
-              textAlign: "right",
-              margin: "0 0 6px",
-            }}
-          >
-            "
-          </div>
-          <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
-            — Lolakshi, SignVoice learner
+          <div>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: PAPER, marginBottom: 4 }}>
+              Real-time recognition
+            </div>
+            <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>
+              Your webcam reads your signs the moment you make them.
+            </div>
           </div>
         </div>
 
@@ -278,37 +262,48 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           >
             ← Back to home
           </button>
-          <div style={{ display: "flex", marginBottom: 28, borderBottom: "1px solid #DEDBF0" }}>
-            {["login", "signup"].map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                style={{
-                  flex: 1,
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  padding: "0 0 14px",
-                  fontFamily: "'Playfair Display', serif",
-                  fontWeight: 600,
-                  fontSize: 15,
-                  color: mode === m ? INK : MUTED,
-                  borderBottom: mode === m ? `2px solid ${SIGNAL}` : "2px solid transparent",
-                  marginBottom: -1,
-                  transition: "color 0.15s",
-                }}
-                onMouseEnter={(e) => {
-                  if (mode !== m) e.currentTarget.style.color = INK;
-                }}
-                onMouseLeave={(e) => {
-                  if (mode !== m) e.currentTarget.style.color = MUTED;
-                }}
-              >
-                {m === "login" ? "Log in" : "Sign up"}
-              </button>
-            ))}
+
+          <div style={{ display: "flex", gap: 4, position: "relative", zIndex: 2 }}>
+            {["login", "signup"].map((m) => {
+              const isActive = mode === m;
+              return (
+                <button
+                  key={m}
+                  onClick={() => setMode(m)}
+                  style={{
+                    flex: 1,
+                    textAlign: "center",
+                    padding: "14px 0 16px",
+                    fontFamily: "'Playfair Display', serif",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    border: "none",
+                    borderTopLeftRadius: 14,
+                    borderTopRightRadius: 14,
+                    cursor: "pointer",
+                    color: isActive ? INK : MUTED,
+                    background: isActive ? "#FFFFFF" : "#EDEAFB",
+                    boxShadow: isActive ? "0 -6px 14px rgba(30,27,75,0.08)" : "none",
+                    marginBottom: isActive ? -1 : 6,
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  {m === "login" ? "Log in" : "Sign up"}
+                </button>
+              );
+            })}
           </div>
 
+          <div
+            style={{
+              background: "#FFFFFF",
+              borderRadius: "0 18px 18px 18px",
+              padding: "32px 32px 36px",
+              boxShadow: "0 20px 48px rgba(30,27,75,0.14), 0 4px 12px rgba(30,27,75,0.08)",
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
@@ -399,6 +394,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
               {mode === "login" ? "Sign up" : "Log in"}
             </button>
           </p>
+          </div>
         </div>
       </div>
 
