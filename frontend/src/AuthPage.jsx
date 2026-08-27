@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, ScanEye } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -190,31 +190,6 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           <div>Learn.</div>
           <div style={{ color: MUTED }}>Practice.</div>
           <div style={{ color: SIGNAL }}>Communicate.</div>
-        </div>
-
-        <div style={{ maxWidth: 280, display: "flex", gap: 14, alignItems: "flex-start" }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              background: "rgba(124,111,240,0.18)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <ScanEye size={18} color={SIGNAL} />
-          </div>
-          <div>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: PAPER, marginBottom: 4 }}>
-              Real-time recognition
-            </div>
-            <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>
-              Your webcam reads your signs the moment you make them.
-            </div>
-          </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
