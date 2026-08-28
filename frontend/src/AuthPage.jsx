@@ -213,7 +213,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
               margin: "8px 0 0",
             }}
           >
-            I signed my first full sentence to my little sister last week. She just smiled — that's when I knew this was working.
+            My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
           </p>
           <div
             style={{
@@ -229,7 +229,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
             "
           </div>
           <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
-            — Lolakshi, SignVoice learner
+            — Aditya, SignVoice learner
           </div>
         </div>
 
