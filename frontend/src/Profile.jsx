@@ -246,7 +246,19 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
             </h1>
 
             {/* Avatar + identity */}
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 32 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 16,
+                marginBottom: 24,
+                background: "#FFFFFF",
+                border: `1px solid ${CARD_BORDER}`,
+                borderRadius: 14,
+                padding: "18px 20px",
+                boxShadow: "0 8px 24px rgba(30,27,75,0.08)",
+              }}
+            >
               <div
                 style={{
                   width: 56,
@@ -261,6 +273,7 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
                   fontWeight: 700,
                   fontSize: 22,
                   flexShrink: 0,
+                  boxShadow: "0 4px 12px rgba(30,27,75,0.25)",
                 }}
               >
                 {initial}
@@ -273,7 +286,7 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
 
             <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
               {/* Edit profile */}
-              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24 }}>
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24, boxShadow: "0 8px 24px rgba(30,27,75,0.08)" }}>
                 <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 16 }}>
                   Account details
                 </div>
@@ -307,7 +320,7 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
               </div>
 
               {/* Change password */}
-              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24 }}>
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24, boxShadow: "0 8px 24px rgba(30,27,75,0.08)" }}>
                 <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 16 }}>
                   Change password
                 </div>
