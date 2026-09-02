@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
-import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp, LogOut, LayoutGrid, User as UserIcon } from "lucide-react";
+import {
+  BookOpen, ScanEye, Languages, ListChecks, TrendingUp, LogOut, LayoutGrid,
+  User as UserIcon, Flame, Award, Sparkles, ChevronDown,
+} from "lucide-react";
 import Logo from "./Logo";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -18,6 +22,13 @@ const NAV_ITEMS = [
   { key: "quiz", icon: ListChecks, label: "Quiz" },
   { key: "progress", icon: TrendingUp, label: "Progress" },
 ];
+
+// Placeholder split — swap for real numbers once Progress Tracking returns actual data.
+const PROGRESS_DATA = [
+  { name: "Learned", value: 12 },
+  { name: "Remaining", value: 88 },
+];
+const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
 function Field({ label, value, onChange, type = "text" }) {
   return (
@@ -49,6 +60,7 @@ function Field({ label, value, onChange, type = "text" }) {
 export default function Profile({ onNavigateDashboard, onLogout }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -135,6 +147,16 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
   };
 
   const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
+  const joinedDate = user?.created_at ? new Date(user.created_at) : null;
+
+  // Honest badge state: only "Joined" reflects something that's actually true yet.
+  // The rest stay locked until Learn/Quiz/Progress modules produce real data.
+  const BADGES = [
+    { key: "joined", icon: Sparkles, label: "Joined SignVoice", earned: true },
+    { key: "first-lesson", icon: BookOpen, label: "First Lesson", earned: false },
+    { key: "streak-7", icon: Flame, label: "7-Day Streak", earned: false },
+    { key: "quiz-master", icon: Award, label: "Quiz Master", earned: false },
+  ];
 
   return (
     <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
@@ -191,7 +213,6 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
           })}
         </div>
 
-        {/* Active profile row */}
         <button
           style={{
             display: "flex",
@@ -236,124 +257,220 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
       </div>
 
       {/* Main content */}
-      <div style={{ flex: 1, padding: "44px 48px", maxWidth: 900 }}>
+      <div style={{ flex: 1, padding: "44px 48px", maxWidth: 820 }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
         ) : (
           <>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK, margin: "0 0 28px" }}>
-              Profile
-            </h1>
-
-            {/* Avatar + identity */}
+            {/* Header: avatar + name + join stat */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 16,
+                gap: 20,
+                background: `linear-gradient(150deg, ${INK} 0%, ${INK_2} 100%)`,
+                borderRadius: 18,
+                padding: "28px 30px",
                 marginBottom: 24,
-                background: "#FFFFFF",
-                border: `1px solid ${CARD_BORDER}`,
-                borderRadius: 14,
-                padding: "18px 20px",
-                boxShadow: "0 8px 24px rgba(30,27,75,0.08)",
+                boxShadow: "0 12px 32px rgba(30,27,75,0.18)",
               }}
             >
               <div
                 style={{
-                  width: 56,
-                  height: 56,
+                  width: 64,
+                  height: 64,
                   borderRadius: "50%",
-                  background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
+                  background: "rgba(255,255,255,0.15)",
+                  border: "2px solid rgba(255,255,255,0.3)",
                   color: PAPER,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontFamily: "'Playfair Display', serif",
                   fontWeight: 700,
-                  fontSize: 22,
+                  fontSize: 26,
                   flexShrink: 0,
-                  boxShadow: "0 4px 12px rgba(30,27,75,0.25)",
                 }}
               >
                 {initial}
               </div>
               <div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 17, color: INK }}>{user?.name}</div>
-                <div style={{ fontSize: 13, color: MUTED }}>{user?.email}</div>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 20, color: PAPER, marginBottom: 4 }}>
+                  {user?.name}
+                </div>
+                <div style={{ fontSize: 13, color: MUTED }}>
+                  {joinedDate ? `Learning sign language since ${joinedDate.toLocaleDateString(undefined, { month: "long", year: "numeric" })}` : user?.email}
+                </div>
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
-              {/* Edit profile */}
-              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24, boxShadow: "0 8px 24px rgba(30,27,75,0.08)" }}>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 16 }}>
-                  Account details
-                </div>
-                <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} />
-                <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-
-                {profileMsg.text && (
-                  <p style={{ fontSize: 13, color: profileMsg.type === "error" ? "#D14343" : "#2E9E5B", marginBottom: 12 }}>
-                    {profileMsg.text}
-                  </p>
-                )}
-
-                <button
-                  onClick={saveProfile}
-                  disabled={profileSaving}
-                  style={{
-                    background: INK,
-                    color: PAPER,
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "10px 22px",
-                    fontFamily: "'Playfair Display', serif",
-                    fontWeight: 600,
-                    fontSize: 14,
-                    cursor: profileSaving ? "default" : "pointer",
-                    opacity: profileSaving ? 0.7 : 1,
-                  }}
-                >
-                  {profileSaving ? "Saving..." : "Save changes"}
-                </button>
+            {/* Stats row */}
+            <div style={{ display: "flex", gap: 16, marginBottom: 24 }}>
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>0</div>
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>Signs learned</div>
               </div>
-
-              {/* Change password */}
-              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 24, boxShadow: "0 8px 24px rgba(30,27,75,0.08)" }}>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 16 }}>
-                  Change password
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK, display: "flex", alignItems: "center", gap: 6 }}>
+                  0 <Flame size={16} color={MUTED} />
                 </div>
-                <Field label="Current password" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-                <Field label="New password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                <Field label="Confirm new password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-
-                {pwMsg.text && (
-                  <p style={{ fontSize: 13, color: pwMsg.type === "error" ? "#D14343" : "#2E9E5B", marginBottom: 12 }}>
-                    {pwMsg.text}
-                  </p>
-                )}
-
-                <button
-                  onClick={savePassword}
-                  disabled={pwSaving}
-                  style={{
-                    background: SIGNAL,
-                    color: PAPER,
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "10px 22px",
-                    fontFamily: "'Playfair Display', serif",
-                    fontWeight: 600,
-                    fontSize: 14,
-                    cursor: pwSaving ? "default" : "pointer",
-                    opacity: pwSaving ? 0.7 : 1,
-                  }}
-                >
-                  {pwSaving ? "Updating..." : "Update password"}
-                </button>
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>Day streak</div>
+              </div>
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>—</div>
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>Quiz average</div>
+              </div>
+              <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", display: "flex", flexDirection: "column", alignItems: "center", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                <div style={{ width: 60, height: 60 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={PROGRESS_DATA} dataKey="value" innerRadius={18} outerRadius={28}>
+                        {PROGRESS_DATA.map((entry, i) => <Cell key={entry.name} fill={PROGRESS_COLORS[i]} stroke="none" />)}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>Overall</div>
               </div>
             </div>
+
+            {/* Badges */}
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 12 }}>
+              Badges
+            </div>
+            <div style={{ display: "flex", gap: 14, marginBottom: 32 }}>
+              {BADGES.map((badge) => {
+                const Icon = badge.icon;
+                return (
+                  <div
+                    key={badge.key}
+                    style={{
+                      flex: 1,
+                      background: "#FFFFFF",
+                      border: `1px solid ${CARD_BORDER}`,
+                      borderRadius: 14,
+                      padding: "18px 12px",
+                      textAlign: "center",
+                      boxShadow: "0 8px 24px rgba(30,27,75,0.06)",
+                      opacity: badge.earned ? 1 : 0.45,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        margin: "0 auto 10px",
+                        borderRadius: "50%",
+                        background: badge.earned ? "rgba(124,111,240,0.15)" : PAPER,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icon size={20} color={badge.earned ? SIGNAL : MUTED} />
+                    </div>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: badge.earned ? INK : MUTED }}>{badge.label}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Account settings — collapsed by default, secondary */}
+            <button
+              onClick={() => setSettingsOpen(!settingsOpen)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+                background: "none",
+                border: "none",
+                borderTop: `1px solid ${CARD_BORDER}`,
+                padding: "16px 4px",
+                cursor: "pointer",
+                fontFamily: "'Playfair Display', serif",
+                fontWeight: 600,
+                fontSize: 14,
+                color: MUTED,
+              }}
+            >
+              Account settings
+              <ChevronDown size={16} style={{ transform: settingsOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
+            </button>
+
+            {settingsOpen && (
+              <div style={{ display: "flex", gap: 20, alignItems: "flex-start", marginTop: 16 }}>
+                {/* Edit profile */}
+                <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 22, boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 14 }}>
+                    Account details
+                  </div>
+                  <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+                  <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
+                  {profileMsg.text && (
+                    <p style={{ fontSize: 13, color: profileMsg.type === "error" ? "#D14343" : "#2E9E5B", marginBottom: 12 }}>
+                      {profileMsg.text}
+                    </p>
+                  )}
+
+                  <button
+                    onClick={saveProfile}
+                    disabled={profileSaving}
+                    style={{
+                      background: INK,
+                      color: PAPER,
+                      border: "none",
+                      borderRadius: 10,
+                      padding: "9px 20px",
+                      fontFamily: "'Playfair Display', serif",
+                      fontWeight: 600,
+                      fontSize: 13,
+                      cursor: profileSaving ? "default" : "pointer",
+                      opacity: profileSaving ? 0.7 : 1,
+                    }}
+                  >
+                    {profileSaving ? "Saving..." : "Save changes"}
+                  </button>
+                </div>
+
+                {/* Change password */}
+                <div style={{ flex: 1, background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: 22, boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 14 }}>
+                    Change password
+                  </div>
+                  <Field label="Current password" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                  <Field label="New password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                  <Field label="Confirm new password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+
+                  {pwMsg.text && (
+                    <p style={{ fontSize: 13, color: pwMsg.type === "error" ? "#D14343" : "#2E9E5B", marginBottom: 12 }}>
+                      {pwMsg.text}
+                    </p>
+                  )}
+
+                  <button
+                    onClick={savePassword}
+                    disabled={pwSaving}
+                    style={{
+                      background: SIGNAL,
+                      color: PAPER,
+                      border: "none",
+                      borderRadius: 10,
+                      padding: "9px 20px",
+                      fontFamily: "'Playfair Display', serif",
+                      fontWeight: 600,
+                      fontSize: 13,
+                      cursor: pwSaving ? "default" : "pointer",
+                      opacity: pwSaving ? 0.7 : 1,
+                    }}
+                  >
+                    {pwSaving ? "Updating..." : "Update password"}
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>

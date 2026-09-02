@@ -3,18 +3,16 @@ import Home from "./Home";
 import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import Profile from "./Profile";
-
+import ForgotPassword from "./ForgotPassword";
 
 const API_BASE = "http://localhost:5000/api";
 
 function App() {
-  // "home" | "auth" | "dashboard" | "profile" | "admin"
+  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot"
   const [view, setView] = useState("home");
   const [authMode, setAuthMode] = useState("login");
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // If already logged in (token saved from a previous visit), check the account
-  // and skip straight to the right page instead of bouncing through login again.
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -33,6 +31,10 @@ function App() {
   };
 
   if (checkingSession) return null;
+
+  if (view === "forgot") {
+    return <ForgotPassword onBackToLogin={() => setView("auth")} />;
+  }
 
   if (view === "admin") {
     return <Admin onLogout={() => setView("home")} />;
@@ -62,6 +64,7 @@ function App() {
         initialMode={authMode}
         onAuthSuccess={handleAuthSuccess}
         onBackHome={() => setView("home")}
+        onForgotPassword={() => setView("forgot")}
       />
     );
   }

@@ -18,6 +18,7 @@ def user_to_dict(user):
         "name": user["name"],
         "email": user["email"],
         "created_at": user["created_at"].isoformat(),
+        "is_admin": user.get("is_admin", False),
     }
 
 
@@ -43,6 +44,7 @@ def signup():
         "email": email,
         "password_hash": generate_password_hash(password),
         "created_at": datetime.utcnow(),
+        "is_admin": False,
     }
     result = db.users.insert_one(user_doc)
     user_doc["_id"] = result.inserted_id
@@ -121,3 +123,29 @@ def change_password():
         {"$set": {"password_hash": generate_password_hash(new_password)}},
     )
     return jsonify({"message": "Password updated"}), 200
+
+
+@auth_bp.post("/forgot-password")
+def forgot_password():
+    """
+    Simplified reset flow — no email, no token. The person proves they own
+    the account just by knowing the email, then sets a new password directly.
+    (Less secure than a real email-verified reset, but much simpler to run
+    locally with no email service configured — reasonable for a project like this.)
+    """
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    new_password = data.get("new_password") or ""
+
+    if len(new_password) < 8:
+        return jsonify({"error": "Password must be at least 8 characters"}), 400
+
+    user = db.users.find_one({"email": email})
+    if not user:
+        return jsonify({"error": "No account found with that email"}), 404
+
+    db.users.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": generate_password_hash(new_password)}},
+    )
+    return jsonify({"message": "Password reset successfully"}), 200

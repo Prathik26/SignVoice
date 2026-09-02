@@ -28,6 +28,9 @@ def create_app():
     from auth import auth_bp
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
+    from admin import admin_bp
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+
     # --- Mongo indexes (run once at startup) ---
     from db import db as mongo_db
     mongo_db.users.create_index("email", unique=True)
@@ -41,4 +44,4 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(debug=True, port=5000)
