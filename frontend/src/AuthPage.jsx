@@ -73,7 +73,7 @@ function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, vis
 
 const API_BASE = "http://localhost:5000/api";
 
-export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "login" }) {
+export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "login", onForgotPassword }) {
   const [mode, setMode] = useState(initialMode);
   const [showPw, setShowPw] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
@@ -349,9 +349,22 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
 
           {mode === "login" && (
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 20, marginTop: -4 }}>
-              <a href="#" style={{ fontSize: 13, color: SIGNAL, textDecoration: "none" }}>
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  fontSize: 13,
+                  color: SIGNAL,
+                  textDecoration: "none",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                }}
+              >
                 Forgot password?
-              </a>
+              </button>
             </div>
           )}
 

@@ -41,8 +41,13 @@ export default function ForgotPassword({ onBackToLogin }) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
     setError("");
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError("Passwords don't match");
       return;
@@ -114,25 +119,27 @@ export default function ForgotPassword({ onBackToLogin }) {
               Enter your account email and choose a new password.
             </p>
 
-            <Field icon={Mail} type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <Field icon={Lock} type="password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            <Field icon={Lock} type="password" placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+            <form onSubmit={handleSubmit}>
+              <Field icon={Mail} type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Field icon={Lock} type="password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              <Field icon={Lock} type="password" placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
 
-            {error && <p style={{ color: "#D14343", fontSize: 13, marginBottom: 14 }}>{error}</p>}
+              {error && <p style={{ color: "#D14343", fontSize: 13, marginBottom: 14 }}>{error}</p>}
 
-            <button
-              onClick={handleSubmit}
-              disabled={loading || !email || !newPassword}
-              style={{
-                width: "100%", padding: "13px 0", background: INK, color: PAPER, border: "none", borderRadius: 10,
-                fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15,
-                cursor: loading ? "default" : "pointer", opacity: loading || !email || !newPassword ? 0.7 : 1,
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-              }}
-            >
-              {loading ? "Resetting..." : "Reset password"}
-              {!loading && <ArrowRight size={16} />}
-            </button>
+              <button
+                type="submit"
+                disabled={loading || !email || !newPassword || !confirmPassword}
+                style={{
+                  width: "100%", padding: "13px 0", background: INK, color: PAPER, border: "none", borderRadius: 10,
+                  fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15,
+                  cursor: loading ? "default" : "pointer", opacity: loading || !email || !newPassword || !confirmPassword ? 0.7 : 1,
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                }}
+              >
+                {loading ? "Resetting..." : "Reset password"}
+                {!loading && <ArrowRight size={16} />}
+              </button>
+            </form>
 
             <button
               onClick={onBackToLogin}
