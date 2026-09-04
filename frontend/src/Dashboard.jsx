@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ScanEye, Languages, ListChecks, TrendingUp, LayoutGrid } from "lucide-react";
+import { ScanEye, Languages, ListChecks, TrendingUp, LayoutGrid, MessageSquare, X } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import Logo from "./Logo";
 import LogoutIcon from "@/components/ui/logout-icon";
@@ -42,8 +42,8 @@ const STATS = [
 
 // Placeholder split — swap for real numbers once Progress Tracking returns actual data.
 const PROGRESS_DATA = [
-  { name: "Learned", value: 0 },
-  { name: "Remaining", value: 100 },
+  { name: "Learned", value: 12 },
+  { name: "Remaining", value: 88 },
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
@@ -53,6 +53,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
   const [error, setError] = useState("");
   const [active, setActive] = useState("dashboard");
   const [hoveredModule, setHoveredModule] = useState(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -166,6 +167,28 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
         >
           <UserIcon size={17} />
           {user?.name?.split(" ")[0] || "Profile"}
+        </button>
+
+        <button
+          onClick={() => setFeedbackOpen(true)}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "10px 12px",
+            borderRadius: 10,
+            border: "none",
+            background: "transparent",
+            color: MUTED,
+            fontSize: 14,
+            fontFamily: "Inter, sans-serif",
+            cursor: "pointer",
+            textAlign: "left",
+            marginBottom: 4,
+          }}
+        >
+          <MessageSquare size={17} />
+          Send feedback
         </button>
 
         <button
@@ -353,6 +376,129 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
             );
           })}
         </div>
+      </div>
+
+      {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
+    </div>
+  );
+}
+
+function FeedbackModal({ onClose }) {
+  const [category, setCategory] = useState("suggestion");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const submit = async () => {
+    setError("");
+    setSaving(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_BASE}/feedback`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ category, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Something went wrong");
+        return;
+      }
+      setSent(true);
+    } catch {
+      setError("Can't reach the server.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const CATEGORIES = [
+    { key: "bug", label: "Bug" },
+    { key: "suggestion", label: "Suggestion" },
+    { key: "other", label: "Other" },
+  ];
+
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(30,27,75,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20 }}>
+      <div style={{ background: "#FFFFFF", borderRadius: 16, padding: 28, width: "100%", maxWidth: 420, boxShadow: "0 24px 60px rgba(30,27,75,0.3)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+          <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 17, color: INK }}>
+            {sent ? "Thanks!" : "Send feedback"}
+          </div>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: MUTED }}><X size={18} /></button>
+        </div>
+
+        {sent ? (
+          <p style={{ color: MUTED, fontSize: 14, lineHeight: 1.6 }}>
+            Your feedback has been sent. We appreciate you taking the time.
+          </p>
+        ) : (
+          <>
+            <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  onClick={() => setCategory(c.key)}
+                  style={{
+                    flex: 1,
+                    padding: "8px 0",
+                    borderRadius: 9,
+                    border: `1px solid ${category === c.key ? SIGNAL : CARD_BORDER}`,
+                    background: category === c.key ? "rgba(124,111,240,0.1)" : "#FFFFFF",
+                    color: category === c.key ? SIGNAL : MUTED,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="What's on your mind?"
+              rows={5}
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                padding: "12px 14px",
+                fontSize: 14,
+                fontFamily: "Inter, sans-serif",
+                border: `1px solid ${CARD_BORDER}`,
+                borderRadius: 10,
+                outline: "none",
+                resize: "vertical",
+                marginBottom: 14,
+              }}
+            />
+
+            {error && <p style={{ color: "#D14343", fontSize: 13, marginBottom: 10 }}>{error}</p>}
+
+            <button
+              onClick={submit}
+              disabled={saving || !message.trim()}
+              style={{
+                width: "100%",
+                padding: "11px 0",
+                background: INK,
+                color: PAPER,
+                border: "none",
+                borderRadius: 10,
+                fontFamily: "'Playfair Display', serif",
+                fontWeight: 600,
+                fontSize: 14,
+                cursor: "pointer",
+                opacity: saving || !message.trim() ? 0.7 : 1,
+              }}
+            >
+              {saving ? "Sending..." : "Send feedback"}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
