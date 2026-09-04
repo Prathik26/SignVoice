@@ -4,6 +4,8 @@ import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import Profile from "./Profile";
 import ForgotPassword from "./ForgotPassword";
+import Admin from "./Admin";
+
 
 const API_BASE = "http://localhost:5000/api";
 
