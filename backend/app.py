@@ -31,7 +31,7 @@ def create_app():
     from admin import admin_bp
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
 
-    from Feedback import feedback_bp
+    from feedback import feedback_bp
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
 
     # --- Mongo indexes (run once at startup) ---

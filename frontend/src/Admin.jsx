@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, Plus, Trash2, Pencil, X, MessageSquare, Check } from "lucide-react";
+import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, TrendingUp, Plus, Trash2, Pencil, X, MessageSquare, Check } from "lucide-react";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -30,9 +30,23 @@ function Card({ children, style }) {
   );
 }
 
-function StatCard({ value, label }) {
+function StatCard({ value, label, icon: Icon }) {
   return (
     <Card style={{ flex: 1, padding: "18px 20px" }}>
+      <div
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 9,
+          background: "rgba(124,111,240,0.15)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 10,
+        }}
+      >
+        <Icon size={16} color={SIGNAL} />
+      </div>
       <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK }}>{value}</div>
       <div style={{ fontSize: 13, color: MUTED, marginTop: 3 }}>{label}</div>
     </Card>
@@ -126,11 +140,11 @@ function Overview({ token }) {
   return (
     <div>
       <div style={{ display: "flex", gap: 16, marginBottom: 8, flexWrap: "wrap" }}>
-        <StatCard value={stats?.total_users ?? 0} label="Total users" />
-        <StatCard value={stats?.total_admins ?? 0} label="Admins" />
-        <StatCard value={stats?.signups_last_7_days ?? 0} label="Signups (last 7 days)" />
-        <StatCard value={stats?.total_lessons ?? 0} label="Lessons" />
-        <StatCard value={stats?.total_questions ?? 0} label="Quiz questions" />
+        <StatCard value={stats?.total_users ?? 0} label="Total users" icon={Users} />
+        <StatCard value={stats?.total_admins ?? 0} label="Admins" icon={Users} />
+        <StatCard value={stats?.signups_last_7_days ?? 0} label="Signups (last 7 days)" icon={TrendingUp} />
+        <StatCard value={stats?.total_lessons ?? 0} label="Lessons" icon={BookOpen} />
+        <StatCard value={stats?.total_questions ?? 0} label="Quiz questions" icon={ListChecks} />
       </div>
     </div>
   );

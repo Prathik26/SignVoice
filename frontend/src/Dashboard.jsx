@@ -42,8 +42,8 @@ const STATS = [
 
 // Placeholder split — swap for real numbers once Progress Tracking returns actual data.
 const PROGRESS_DATA = [
-  { name: "Learned", value: 12 },
-  { name: "Remaining", value: 88 },
+  { name: "Learned", value:0 },
+  { name: "Remaining", value: 100 },
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
