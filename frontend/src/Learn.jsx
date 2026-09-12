@@ -125,38 +125,94 @@ export default function Learn({ onBack, onLogout }) {
 
 function LessonDetail({ lesson }) {
   const items = lesson.items || [];
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const current = items[currentIndex];
+
+  const goPrev = () => setCurrentIndex((i) => Math.max(0, i - 1));
+  const goNext = () => setCurrentIndex((i) => Math.min(items.length - 1, i + 1));
+
   return (
     <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
-      {lesson.image_url && (
+      {!current && lesson.image_url && (
         <img src={lesson.image_url} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "cover", display: "block" }} />
       )}
       <div style={{ padding: "28px 32px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK, margin: "0 0 8px" }}>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK, margin: "0 0 8px", textAlign: "center" }}>
           {lesson.title}
         </h1>
         {lesson.description && (
-          <p style={{ color: MUTED, fontSize: 15, margin: "0 0 24px" }}>{lesson.description}</p>
+          <p style={{ color: MUTED, fontSize: 15, margin: "0 0 24px", textAlign: "center" }}>{lesson.description}</p>
         )}
-        {lesson.content && (
-          <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: items.length ? 28 : 0 }}>
+
+        {!current && lesson.content && (
+          <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
             {lesson.content}
           </div>
         )}
 
-        {items.length > 0 && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 14 }}>
-            {items.map((item, i) => (
-              <div key={i} style={{ border: `1px solid ${CARD_BORDER}`, borderRadius: 12, overflow: "hidden", textAlign: "center" }}>
-                {item.image_url && (
-                  <img src={item.image_url} alt={item.label} style={{ width: "100%", height: 110, objectFit: "cover", display: "block" }} />
-                )}
-                <div style={{ padding: "10px 8px" }}>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 18, color: INK }}>{item.label}</div>
-                  {item.note && <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{item.note}</div>}
+        {current && (
+          <>
+            <div
+              style={{
+                border: `1px solid ${CARD_BORDER}`,
+                borderRadius: 16,
+                overflow: "hidden",
+                maxWidth: 320,
+                margin: "0 auto",
+                boxShadow: "0 4px 16px rgba(30,27,75,0.08)",
+              }}
+            >
+              {current.image_url && (
+                <img src={current.image_url} alt={current.label} style={{ width: "100%", height: 260, objectFit: "cover", display: "block" }} />
+              )}
+              <div style={{ padding: "20px 16px", textAlign: "center" }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 40, color: INK, marginBottom: 6 }}>
+                  {current.label}
                 </div>
+                {current.note && <div style={{ fontSize: 14, color: MUTED }}>{current.note}</div>}
               </div>
-            ))}
-          </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 24 }}>
+              <button
+                onClick={goPrev}
+                disabled={currentIndex === 0}
+                style={{
+                  display: "flex", alignItems: "center", gap: 6,
+                  background: currentIndex === 0 ? PAPER : "#FFFFFF",
+                  border: `1px solid ${CARD_BORDER}`,
+                  borderRadius: 10, padding: "9px 18px",
+                  color: currentIndex === 0 ? MUTED : INK,
+                  fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
+                  cursor: currentIndex === 0 ? "default" : "pointer",
+                  opacity: currentIndex === 0 ? 0.5 : 1,
+                }}
+              >
+                ← Previous
+              </button>
+
+              <div style={{ fontSize: 13, color: MUTED }}>
+                {currentIndex + 1} of {items.length}
+              </div>
+
+              <button
+                onClick={goNext}
+                disabled={currentIndex === items.length - 1}
+                style={{
+                  display: "flex", alignItems: "center", gap: 6,
+                  background: currentIndex === items.length - 1 ? PAPER : INK,
+                  border: "none",
+                  borderRadius: 10, padding: "9px 18px",
+                  color: currentIndex === items.length - 1 ? MUTED : PAPER,
+                  fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
+                  cursor: currentIndex === items.length - 1 ? "default" : "pointer",
+                  opacity: currentIndex === items.length - 1 ? 0.5 : 1,
+                }}
+              >
+                Next →
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>
