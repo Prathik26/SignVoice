@@ -47,7 +47,7 @@ const PROGRESS_DATA = [
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
-export default function Dashboard({ onLogout, onNavigateProfile }) {
+export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,6 +75,13 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
   const handleLogout = () => {
     localStorage.removeItem("token");
     if (onLogout) onLogout();
+  };
+
+  const handleNavClick = (key) => {
+    setActive(key);
+    if (key === "learn" && onNavigateLearn) {
+      onNavigateLearn();
+    }
   };
 
   return (
@@ -110,7 +117,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
             return (
               <button
                 key={item.key}
-                onClick={() => setActive(item.key)}
+                onClick={() => handleNavClick(item.key)}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -246,6 +253,7 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
             <div style={{ fontSize: 13, color: MUTED }}>Pick up your next lesson — no progress yet, start when ready.</div>
           </div>
           <button
+            onClick={() => onNavigateLearn && onNavigateLearn()}
             style={{
               background: SIGNAL,
               color: PAPER,
@@ -333,6 +341,11 @@ export default function Dashboard({ onLogout, onNavigateProfile }) {
             return (
               <button
                 key={mod.key}
+                onClick={() => {
+                  if (mod.key === "learn" && onNavigateLearn) {
+                    onNavigateLearn();
+                  }
+                }}
                 onMouseEnter={() => setHoveredModule(mod.key)}
                 onMouseLeave={() => setHoveredModule(null)}
                 style={{

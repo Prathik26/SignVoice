@@ -34,6 +34,9 @@ def create_app():
     from feedback import feedback_bp
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
 
+    from lessons import lessons_bp
+    app.register_blueprint(lessons_bp, url_prefix="/api/lessons")
+
     # --- Mongo indexes (run once at startup) ---
     from db import db as mongo_db
     mongo_db.users.create_index("email", unique=True)

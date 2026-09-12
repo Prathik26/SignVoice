@@ -3,6 +3,7 @@ import Home from "./Home";
 import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import Profile from "./Profile";
+import Learn from "./Learn";
 import ForgotPassword from "./ForgotPassword";
 import Admin from "./Admin";
 
@@ -51,11 +52,16 @@ function App() {
     );
   }
 
+  if (view === "learn") {
+    return <Learn onBack={() => setView("dashboard")} onLogout={() => setView("home")} />;
+  }
+
   if (view === "dashboard") {
     return (
       <Dashboard
         onLogout={() => setView("home")}
         onNavigateProfile={() => setView("profile")}
+        onNavigateLearn={() => setView("learn")}
       />
     );
   }
