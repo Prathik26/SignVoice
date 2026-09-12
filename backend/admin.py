@@ -65,6 +65,8 @@ def lesson_to_dict(lesson):
         "title": lesson["title"],
         "description": lesson.get("description", ""),
         "content": lesson.get("content", ""),
+        "image_url": lesson.get("image_url", ""),
+        "items": lesson.get("items", []),  # [{ "label": "A", "image_url": "...", "note": "..." }, ...]
         "order": lesson.get("order", 0),
         "created_at": lesson["created_at"].isoformat(),
     }
@@ -87,10 +89,23 @@ def create_lesson():
     if not title:
         return jsonify({"error": "Title is required"}), 400
 
+    raw_items = data.get("items") or []
+    items = [
+        {
+            "label": (i.get("label") or "").strip(),
+            "image_url": (i.get("image_url") or "").strip(),
+            "note": (i.get("note") or "").strip(),
+        }
+        for i in raw_items
+        if (i.get("label") or "").strip()
+    ]
+
     lesson_doc = {
         "title": title,
         "description": (data.get("description") or "").strip(),
         "content": (data.get("content") or "").strip(),
+        "image_url": (data.get("image_url") or "").strip(),
+        "items": items,
         "order": data.get("order", 0),
         "created_at": datetime.utcnow(),
     }
@@ -110,9 +125,21 @@ def update_lesson(lesson_id):
         return jsonify({"error": "Invalid lesson id"}), 400
 
     updates = {}
-    for field in ["title", "description", "content", "order"]:
+    for field in ["title", "description", "content", "image_url", "order"]:
         if field in data:
             updates[field] = data[field]
+
+    if "items" in data:
+        raw_items = data.get("items") or []
+        updates["items"] = [
+            {
+                "label": (i.get("label") or "").strip(),
+                "image_url": (i.get("image_url") or "").strip(),
+                "note": (i.get("note") or "").strip(),
+            }
+            for i in raw_items
+            if (i.get("label") or "").strip()
+        ]
 
     if not updates:
         return jsonify({"error": "Nothing to update"}), 400

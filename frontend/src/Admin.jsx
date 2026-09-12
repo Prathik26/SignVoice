@@ -263,8 +263,18 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
   const [title, setTitle] = useState(lesson.title || "");
   const [description, setDescription] = useState(lesson.description || "");
   const [content, setContent] = useState(lesson.content || "");
+  const [imageUrl, setImageUrl] = useState(lesson.image_url || "");
+  const [items, setItems] = useState(lesson.items && lesson.items.length ? lesson.items : []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const addItem = () => setItems([...items, { label: "", image_url: "", note: "" }]);
+  const updateItem = (i, field, value) => {
+    const next = [...items];
+    next[i] = { ...next[i], [field]: value };
+    setItems(next);
+  };
+  const removeItem = (i) => setItems(items.filter((_, idx) => idx !== i));
 
   const save = async () => {
     setError("");
@@ -274,7 +284,7 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
       const res = await fetch(`${API_BASE}/admin/lessons${isNew ? "" : `/${lesson.id}`}`, {
         method: isNew ? "POST" : "PUT",
         headers: authHeaders(token),
-        body: JSON.stringify({ title, description, content }),
+        body: JSON.stringify({ title, description, content, image_url: imageUrl, items }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Something went wrong"); return; }
@@ -288,7 +298,7 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(30,27,75,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20 }}>
-      <div style={{ background: "#FFFFFF", borderRadius: 16, padding: 28, width: "100%", maxWidth: 460, boxShadow: "0 24px 60px rgba(30,27,75,0.3)" }}>
+      <div style={{ background: "#FFFFFF", borderRadius: 16, padding: 28, width: "100%", maxWidth: 520, maxHeight: "85vh", overflowY: "auto", boxShadow: "0 24px 60px rgba(30,27,75,0.3)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 17, color: INK }}>
             {lesson.id ? "Edit lesson" : "New lesson"}
@@ -298,7 +308,66 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
 
         <ModalField label="Title" value={title} onChange={setTitle} />
         <ModalField label="Description" value={description} onChange={setDescription} />
-        <ModalField label="Content" value={content} onChange={setContent} textarea />
+        <ModalField label="Cover image URL (optional)" value={imageUrl} onChange={setImageUrl} />
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt="Preview"
+            style={{ width: "100%", maxHeight: 140, objectFit: "cover", borderRadius: 8, marginBottom: 14 }}
+            onError={(e) => (e.currentTarget.style.display = "none")}
+          />
+        )}
+        <ModalField label="Content / intro text" value={content} onChange={setContent} textarea />
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, marginBottom: 10 }}>
+          <label style={{ fontSize: 12.5, color: MUTED }}>Individual items (one per letter/sign)</label>
+          <button
+            onClick={addItem}
+            style={{ display: "flex", alignItems: "center", gap: 4, background: "none", border: `1px solid ${CARD_BORDER}`, borderRadius: 8, padding: "4px 10px", fontSize: 12, color: SIGNAL, cursor: "pointer" }}
+          >
+            <Plus size={13} /> Add
+          </button>
+        </div>
+
+        {items.length === 0 && (
+          <p style={{ fontSize: 12.5, color: MUTED, marginBottom: 10 }}>No items yet — click "Add" to add one per letter.</p>
+        )}
+
+        {items.map((item, i) => (
+          <div key={i} style={{ border: `1px solid ${CARD_BORDER}`, borderRadius: 10, padding: 12, marginBottom: 10 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <input
+                value={item.label}
+                onChange={(e) => updateItem(i, "label", e.target.value)}
+                placeholder="Letter (e.g. A)"
+                style={{ width: 90, padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
+              />
+              <input
+                value={item.image_url}
+                onChange={(e) => updateItem(i, "image_url", e.target.value)}
+                placeholder="Image URL"
+                style={{ flex: 1, padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
+              />
+              <button onClick={() => removeItem(i)} style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343" }}>
+                <Trash2 size={15} />
+              </button>
+            </div>
+            <input
+              value={item.note}
+              onChange={(e) => updateItem(i, "note", e.target.value)}
+              placeholder="Short note (optional)"
+              style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
+            />
+            {item.image_url && (
+              <img
+                src={item.image_url}
+                alt=""
+                style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 6, marginTop: 8 }}
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />
+            )}
+          </div>
+        ))}
 
         {error && <p style={{ color: "#D14343", fontSize: 13, marginBottom: 10 }}>{error}</p>}
 

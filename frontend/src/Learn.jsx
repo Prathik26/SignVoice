@@ -124,6 +124,7 @@ export default function Learn({ onBack, onLogout }) {
 }
 
 function LessonDetail({ lesson }) {
+  const items = lesson.items || [];
   return (
     <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
       {lesson.image_url && (
@@ -136,9 +137,27 @@ function LessonDetail({ lesson }) {
         {lesson.description && (
           <p style={{ color: MUTED, fontSize: 15, margin: "0 0 24px" }}>{lesson.description}</p>
         )}
-        <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
-          {lesson.content}
-        </div>
+        {lesson.content && (
+          <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: items.length ? 28 : 0 }}>
+            {lesson.content}
+          </div>
+        )}
+
+        {items.length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 14 }}>
+            {items.map((item, i) => (
+              <div key={i} style={{ border: `1px solid ${CARD_BORDER}`, borderRadius: 12, overflow: "hidden", textAlign: "center" }}>
+                {item.image_url && (
+                  <img src={item.image_url} alt={item.label} style={{ width: "100%", height: 110, objectFit: "cover", display: "block" }} />
+                )}
+                <div style={{ padding: "10px 8px" }}>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 18, color: INK }}>{item.label}</div>
+                  {item.note && <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{item.note}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
