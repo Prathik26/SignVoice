@@ -268,7 +268,7 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const addItem = () => setItems([...items, { label: "", image_url: "", note: "" }]);
+  const addItem = () => setItems([...items, { label: "", image_url: "", description: "" }]);
   const updateItem = (i, field, value) => {
     const next = [...items];
     next[i] = { ...next[i], [field]: value };
@@ -352,11 +352,12 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
                 <Trash2 size={15} />
               </button>
             </div>
-            <input
-              value={item.note}
-              onChange={(e) => updateItem(i, "note", e.target.value)}
-              placeholder="Short note (optional)"
-              style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
+            <textarea
+              value={item.description}
+              onChange={(e) => updateItem(i, "description", e.target.value)}
+              placeholder="Description (e.g. how to form this handshape, tips, usage)"
+              rows={3}
+              style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 13, fontFamily: "Inter, sans-serif", border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none", resize: "vertical" }}
             />
             {item.image_url && (
               <img

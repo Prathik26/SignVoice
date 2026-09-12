@@ -66,7 +66,7 @@ def lesson_to_dict(lesson):
         "description": lesson.get("description", ""),
         "content": lesson.get("content", ""),
         "image_url": lesson.get("image_url", ""),
-        "items": lesson.get("items", []),  # [{ "label": "A", "image_url": "...", "note": "..." }, ...]
+        "items": lesson.get("items", []),  # [{ "label": "A", "image_url": "...", "description": "..." }, ...]
         "order": lesson.get("order", 0),
         "created_at": lesson["created_at"].isoformat(),
     }
@@ -94,7 +94,7 @@ def create_lesson():
         {
             "label": (i.get("label") or "").strip(),
             "image_url": (i.get("image_url") or "").strip(),
-            "note": (i.get("note") or "").strip(),
+            "description": (i.get("description") or "").strip(),
         }
         for i in raw_items
         if (i.get("label") or "").strip()
@@ -135,7 +135,7 @@ def update_lesson(lesson_id):
             {
                 "label": (i.get("label") or "").strip(),
                 "image_url": (i.get("image_url") or "").strip(),
-                "note": (i.get("note") or "").strip(),
+                "description": (i.get("description") or "").strip(),
             }
             for i in raw_items
             if (i.get("label") or "").strip()

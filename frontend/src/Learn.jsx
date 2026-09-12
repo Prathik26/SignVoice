@@ -169,7 +169,7 @@ function LessonDetail({ lesson }) {
                 <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 40, color: INK, marginBottom: 6 }}>
                   {current.label}
                 </div>
-                {current.note && <div style={{ fontSize: 14, color: MUTED }}>{current.note}</div>}
+                {current.description && <div style={{ fontSize: 14, color: MUTED, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{current.description}</div>}
               </div>
             </div>
 
