@@ -125,6 +125,7 @@ export default function Learn({ onBack, onLogout }) {
 
 function LessonDetail({ lesson }) {
   const items = lesson.items || [];
+  const [started, setStarted] = useState(items.length === 0); // no items = nothing to "start", just show content
   const [currentIndex, setCurrentIndex] = useState(0);
   const current = items[currentIndex];
 
@@ -133,7 +134,7 @@ function LessonDetail({ lesson }) {
 
   return (
     <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
-      {!current && lesson.image_url && (
+      {(!started || items.length === 0) && lesson.image_url && (
         <img src={lesson.image_url} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "cover", display: "block" }} />
       )}
       <div style={{ padding: "28px 32px" }}>
@@ -144,13 +145,39 @@ function LessonDetail({ lesson }) {
           <p style={{ color: MUTED, fontSize: 15, margin: "0 0 24px", textAlign: "center" }}>{lesson.description}</p>
         )}
 
-        {!current && lesson.content && (
-          <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
-            {lesson.content}
-          </div>
+        {(!started || items.length === 0) && (
+          <>
+            {lesson.content && (
+              <div style={{ fontSize: 15, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: 24 }}>
+                {lesson.content}
+              </div>
+            )}
+
+            {items.length > 0 && (
+              <div style={{ background: PAPER, borderRadius: 12, padding: "16px 18px", marginBottom: 24, textAlign: "center" }}>
+                <div style={{ fontSize: 13.5, color: MUTED }}>
+                  This lesson covers <strong style={{ color: INK }}>{items.length}</strong> sign{items.length === 1 ? "" : "s"}:{" "}
+                  {items.map((it) => it.label).join(", ")}
+                </div>
+              </div>
+            )}
+
+            {items.length > 0 && (
+              <button
+                onClick={() => setStarted(true)}
+                style={{
+                  display: "block", margin: "0 auto", background: INK, color: PAPER, border: "none",
+                  borderRadius: 10, padding: "12px 32px", fontFamily: "'Playfair Display', serif",
+                  fontWeight: 600, fontSize: 15, cursor: "pointer",
+                }}
+              >
+                Start
+              </button>
+            )}
+          </>
         )}
 
-        {current && (
+        {started && current && (
           <>
             <div
               style={{

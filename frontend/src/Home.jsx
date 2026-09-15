@@ -1,5 +1,8 @@
 import { BookOpen, ScanEye, Languages, ListChecks, TrendingUp } from "lucide-react";
 import Logo from "./Logo";
+import GradientWaves from "./components/GradientWaves";
+import TiltedCard from "./components/TiltedCard";
+import BlurText from "./components/BlurText";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -19,36 +22,39 @@ const FEATURES = [
 
 export default function Home({ onGetStarted, onLogin }) {
   return (
-    <div style={{ minHeight: "100vh", width: "100vw", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", width: "100vw", background: "transparent", fontFamily: "Inter, sans-serif", position: "relative", zIndex: 1 }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         .features-grid { grid-template-columns: repeat(5, 1fr); }
+        .page-waves { position: fixed; inset: 0; z-index: 0; opacity: 0.8; pointer-events: none; }
+        .hero-content { position: relative; z-index: 1; }
         @media (max-width: 900px) {
           .features-grid { grid-template-columns: repeat(3, 1fr); }
         }
         @media (max-width: 600px) {
           .features-grid { grid-template-columns: repeat(1, 1fr); }
         }
-        .hero-word {
-          display: inline-block;
-          opacity: 0;
-          transform: translateY(16px);
-          animation: heroRiseIn 0.6s ease forwards;
-          transition: transform 0.2s ease;
-          cursor: default;
-        }
-        .hero-word:hover {
-          transform: translateY(-4px);
-        }
-        .hero-word:nth-child(1) { animation-delay: 0.1s; }
-        .hero-word:nth-child(2) { animation-delay: 0.3s; }
-        .hero-word:nth-child(3) { animation-delay: 0.5s; }
-        @keyframes heroRiseIn {
-          to { opacity: 1; transform: translateY(0); }
-        }
+        .hero-word { display: inline-flex; margin: 0; vertical-align: baseline; font: inherit; }
+        .hero-learn { color: ${INK}; }
+        .hero-practice { color: #4E4599; }
+        .hero-communicate { color: ${SIGNAL}; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
+
+      <div className="page-waves">
+        <GradientWaves
+          horizonColor="#C4B5FD"
+          waveColor="#3832b1"
+          crestColor="#FFFFFF"
+          speed={0.25}
+          amplitude={2.5}
+          waveScale={0.7}
+          brightness={1.1}
+          opacity={0.8}
+          grain={false}
+        />
+      </div>
 
       {/* Nav */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 48px" }}>
@@ -99,43 +105,47 @@ export default function Home({ onGetStarted, onLogin }) {
       </div>
 
       {/* Hero */}
-      <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", padding: "64px 24px 56px" }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
-          <span className="hero-word" style={{ color: INK }}>Learn.</span>{" "}
-          <span className="hero-word" style={{ color: "#4E4599" }}>Practice.</span>{" "}
-          <span className="hero-word" style={{ color: SIGNAL }}>Communicate.</span>
-        </h1>
-        <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 32px" }}>
-          SignVoice teaches sign language, recognizes your signs in real time, and
-          translates between sign and speech — all in one place.
-        </p>
-        <button
-          onClick={onGetStarted}
-          style={{
-            background: SIGNAL,
-            color: PAPER,
-            border: "none",
-            borderRadius: 12,
-            padding: "14px 32px",
-            fontFamily: "'Playfair Display', serif",
-            fontWeight: 600,
-            fontSize: 15,
-            cursor: "pointer",
-            transition: "box-shadow 0.15s, transform 0.15s",
-            boxShadow: "0 4px 12px rgba(124,111,240,0.35)",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow = "0 10px 24px rgba(124,111,240,0.45)";
-            e.currentTarget.style.transform = "translateY(-2px)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = "0 4px 12px rgba(124,111,240,0.35)";
-            e.currentTarget.style.transform = "translateY(0)";
-          }}
-        >
-          Get Started — it's free
-        </button>
-      </div>
+      <section>
+        <div className="hero-content" style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", padding: "64px 24px 56px" }}>
+          <div style={{ textAlign: "center" }}>
+            <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
+              <BlurText as="span" text="Learn." startDelay={0} direction="bottom" className="hero-word hero-learn" />{" "}
+              <BlurText as="span" text="Practice." startDelay={180} direction="bottom" className="hero-word hero-practice" />{" "}
+              <BlurText as="span" text="Communicate." startDelay={360} direction="bottom" className="hero-word hero-communicate" />
+            </h1>
+            <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, maxWidth: 520, margin: "0 auto 32px" }}>
+              SignVoice teaches sign language, recognizes your signs in real time, and
+              translates between sign and speech — all in one place.
+            </p>
+            <button
+              onClick={onGetStarted}
+              style={{
+                background: SIGNAL,
+                color: PAPER,
+                border: "none",
+                borderRadius: 12,
+                padding: "14px 32px",
+                fontFamily: "'Playfair Display', serif",
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: "pointer",
+                transition: "box-shadow 0.15s, transform 0.15s",
+                boxShadow: "0 4px 12px rgba(124,111,240,0.35)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.boxShadow = "0 10px 24px rgba(124,111,240,0.45)";
+                e.currentTarget.style.transform = "translateY(-2px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.boxShadow = "0 4px 12px rgba(124,111,240,0.35)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              Get Started — it's free
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* Feature cards */}
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px 80px" }}>
@@ -143,46 +153,46 @@ export default function Home({ onGetStarted, onLogin }) {
           {FEATURES.map((f) => {
             const Icon = f.icon;
             return (
-              <div
+              <TiltedCard
                 key={f.title}
-                style={{
-                  background: "#FFFFFF",
-                  border: `1px solid ${CARD_BORDER}`,
-                  borderRadius: 14,
-                  padding: 22,
-                  transition: "border-color 0.15s, box-shadow 0.2s, transform 0.2s",
-                  boxShadow: "0 1px 3px rgba(30,27,75,0.06)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = SIGNAL;
-                  e.currentTarget.style.boxShadow = "0 12px 24px rgba(30,27,75,0.14)";
-                  e.currentTarget.style.transform = "translateY(-4px)";
-                  e.currentTarget.querySelector(".feature-badge").style.transform = "scale(1.08)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = CARD_BORDER;
-                  e.currentTarget.style.boxShadow = "0 1px 3px rgba(30,27,75,0.06)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.querySelector(".feature-badge").style.transform = "scale(1)";
-                }}
+                captionText={f.title}
+                containerHeight="100%"
+                containerWidth="100%"
+                imageHeight="100%"
+                imageWidth="100%"
+                showTooltip={false}
+                rotateAmplitude={8}
               >
                 <div
-                  className="feature-badge"
                   style={{
-                    width: 40, height: 40, borderRadius: 10,
-                    background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    marginBottom: 14,
-                    transition: "transform 0.15s",
+                    width: "100%",
+                    height: "100%",
+                    minHeight: 190,
+                    boxSizing: "border-box",
+                    background: "#FFFFFF",
+                    border: `1px solid ${CARD_BORDER}`,
+                    borderRadius: 14,
+                    padding: 22,
+                    boxShadow: "0 1px 3px rgba(30,27,75,0.06)",
                   }}
                 >
-                  <Icon size={18} color={PAPER} />
+                  <div
+                    className="feature-badge"
+                    style={{
+                      width: 40, height: 40, borderRadius: 10,
+                      background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      marginBottom: 14,
+                    }}
+                  >
+                    <Icon size={18} color={PAPER} />
+                  </div>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 6 }}>
+                    {f.title}
+                  </div>
+                  <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>{f.body}</div>
                 </div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 6 }}>
-                  {f.title}
-                </div>
-                <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>{f.body}</div>
-              </div>
+              </TiltedCard>
             );
           })}
         </div>
