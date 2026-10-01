@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, TrendingUp, Plus, Trash2, Pencil, X, MessageSquare, Check } from "lucide-react";
+import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, TrendingUp, Plus, Trash2, Pencil, X, MessageSquare, Check, UploadCloud } from "lucide-react";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -20,6 +20,24 @@ const TABS = [
 
 function authHeaders(token) {
   return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+}
+
+// Uploads a single image file to GridFS via the admin upload endpoint.
+// Returns the public serve URL (e.g. http://localhost:5000/api/images/<id>)
+// so it can be dropped straight into imageUrl / item.image_url state —
+// no schema change needed anywhere else.
+async function uploadImage(file, token) {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await fetch(`${API_BASE}/admin/upload-image`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` }, // no Content-Type — browser sets the multipart boundary
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Image upload failed");
+  const data = await res.json();
+  return `${API_BASE}/images/${data.id}`;
 }
 
 function Card({ children, style }) {
@@ -259,6 +277,53 @@ function LessonsTab({ token }) {
   );
 }
 
+// Small reusable upload control — shown next to an image preview, uploads
+// on file select and reports the resulting URL back to the parent.
+function ImageUploadButton({ token, onUploaded, label = "Upload image" }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError("");
+    setUploading(true);
+    try {
+      const url = await uploadImage(file, token);
+      onUploaded(url);
+    } catch {
+      setError("Upload failed — try again.");
+    } finally {
+      setUploading(false);
+      e.target.value = ""; // allow re-selecting the same file later
+    }
+  };
+
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
+      <label
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "8px 12px",
+          border: `1px solid ${CARD_BORDER}`,
+          borderRadius: 8,
+          fontSize: 12.5,
+          color: uploading ? MUTED : SIGNAL,
+          cursor: uploading ? "default" : "pointer",
+          background: "#FFFFFF",
+        }}
+      >
+        <UploadCloud size={14} />
+        {uploading ? "Uploading..." : label}
+        <input type="file" accept="image/*" onChange={handleChange} disabled={uploading} style={{ display: "none" }} />
+      </label>
+      {error && <span style={{ fontSize: 11.5, color: "#D14343" }}>{error}</span>}
+    </div>
+  );
+}
+
 function LessonModal({ lesson, token, onClose, onSaved }) {
   const [title, setTitle] = useState(lesson.title || "");
   const [description, setDescription] = useState(lesson.description || "");
@@ -308,15 +373,30 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
 
         <ModalField label="Title" value={title} onChange={setTitle} />
         <ModalField label="Description" value={description} onChange={setDescription} />
-        <ModalField label="Cover image URL (optional)" value={imageUrl} onChange={setImageUrl} />
-        {imageUrl && (
-          <img
-            src={imageUrl}
-            alt="Preview"
-            style={{ width: "100%", maxHeight: 140, objectFit: "cover", borderRadius: 8, marginBottom: 14 }}
-            onError={(e) => (e.currentTarget.style.display = "none")}
-          />
-        )}
+
+        <div style={{ marginBottom: 14 }}>
+          <label style={{ display: "block", fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Cover image</label>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+            <ImageUploadButton token={token} onUploaded={setImageUrl} label={imageUrl ? "Replace image" : "Upload image"} />
+            {imageUrl && (
+              <button
+                onClick={() => setImageUrl("")}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343", fontSize: 12.5 }}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+          {imageUrl && (
+            <img
+              src={imageUrl}
+              alt="Preview"
+              style={{ width: "100%", maxHeight: 140, objectFit: "cover", borderRadius: 8 }}
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+          )}
+        </div>
+
         <ModalField label="Content / intro text" value={content} onChange={setContent} textarea />
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, marginBottom: 10 }}>
@@ -342,16 +422,27 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
                 placeholder="Letter (e.g. A)"
                 style={{ width: 90, padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
               />
-              <input
-                value={item.image_url}
-                onChange={(e) => updateItem(i, "image_url", e.target.value)}
-                placeholder="Image URL"
-                style={{ flex: 1, padding: "8px 10px", fontSize: 13, border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none" }}
-              />
               <button onClick={() => removeItem(i)} style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343" }}>
                 <Trash2 size={15} />
               </button>
             </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+              <ImageUploadButton
+                token={token}
+                onUploaded={(url) => updateItem(i, "image_url", url)}
+                label={item.image_url ? "Replace image" : "Upload image"}
+              />
+              {item.image_url && (
+                <button
+                  onClick={() => updateItem(i, "image_url", "")}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343", fontSize: 12.5 }}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+
             <textarea
               value={item.description}
               onChange={(e) => updateItem(i, "description", e.target.value)}

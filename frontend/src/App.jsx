@@ -6,12 +6,12 @@ import Profile from "./Profile";
 import Learn from "./Learn";
 import ForgotPassword from "./ForgotPassword";
 import Admin from "./Admin";
-
+import AdminLessonImages from "./Adminlessionimages";
 
 const API_BASE = "http://localhost:5000/api";
 
-function App() {
-  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot"
+export default function App() {
+  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot" | "lesson-images"
   const [view, setView] = useState("home");
   const [authMode, setAuthMode] = useState("login");
   const [checkingSession, setCheckingSession] = useState(true);
@@ -22,7 +22,10 @@ function App() {
       setCheckingSession(false);
       return;
     }
-    fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+
+    fetch(`${API_BASE}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => setView(data.user.is_admin ? "admin" : "dashboard"))
       .catch(() => localStorage.removeItem("token"))
@@ -43,6 +46,10 @@ function App() {
     return <Admin onLogout={() => setView("home")} />;
   }
 
+  if (view === "lesson-images") {
+    return <AdminLessonImages />;
+  }
+
   if (view === "profile") {
     return (
       <Profile
@@ -53,7 +60,12 @@ function App() {
   }
 
   if (view === "learn") {
-    return <Learn onBack={() => setView("dashboard")} onLogout={() => setView("home")} />;
+    return (
+      <Learn
+        onBack={() => setView("dashboard")}
+        onLogout={() => setView("home")}
+      />
+    );
   }
 
   if (view === "dashboard") {
@@ -90,5 +102,3 @@ function App() {
     />
   );
 }
-
-export default App;

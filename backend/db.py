@@ -1,7 +1,9 @@
-import os
 from pymongo import MongoClient
+from gridfs import GridFS
 
-MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/signvoice")
+# Replace with your actual connection string (Atlas or local)
+MONGO_URI = "mongodb://localhost:27017"
 
 client = MongoClient(MONGO_URI)
-db = client.get_default_database()
+db = client["signvoice"]
+fs = GridFS(db)

@@ -4,6 +4,8 @@ from flask_jwt_extended import JWTManager
 from datetime import timedelta
 import os
 
+from db import db as mongo_db
+
 
 def create_app():
     app = Flask(__name__)
@@ -17,7 +19,6 @@ def create_app():
     # --- Extensions ---
     JWTManager(app)
 
-    # Allow the Vite dev server to call this API (adjust the port if yours differs)
     CORS(
         app,
         resources={r"/api/*": {"origins": ["http://localhost:5173", "http://localhost:5174"]}},
@@ -26,20 +27,23 @@ def create_app():
 
     # --- Blueprints ---
     from auth import auth_bp
-    app.register_blueprint(auth_bp, url_prefix="/api/auth")
-
     from admin import admin_bp
-    app.register_blueprint(admin_bp, url_prefix="/api/admin")
-
     from feedback import feedback_bp
-    app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
-
     from lessons import lessons_bp
+    from admin_images import admin_images_bp, images_bp
+
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+    app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
     app.register_blueprint(lessons_bp, url_prefix="/api/lessons")
+    app.register_blueprint(admin_images_bp, url_prefix="/api/admin")
+    app.register_blueprint(images_bp, url_prefix="/api")
 
     # --- Mongo indexes (run once at startup) ---
-    from db import db as mongo_db
-    mongo_db.users.create_index("email", unique=True)
+    try:
+        mongo_db.users.create_index("email", unique=True)
+    except Exception:
+        pass
 
     @app.get("/api/health")
     def health():
@@ -48,6 +52,8 @@ def create_app():
     return app
 
 
+app = create_app()
+
+
 if __name__ == "__main__":
-    app = create_app()
     app.run(debug=True, port=5000)

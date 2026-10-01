@@ -129,8 +129,8 @@ const ctxMap = new WeakMap();
 
 const GradientWaves = ({
   horizonColor = '#5227FF',
-  waveColor = '#FF9FFC',
-  crestColor = '#FFFFFF',
+  waveColor = '#6d126a',
+  crestColor = '#280c5b',
   speed = 0.4,
   amplitude = 2.5,
   waveScale = 0.6,
