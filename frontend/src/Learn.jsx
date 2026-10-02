@@ -9,6 +9,8 @@ const SIGNAL = "#7C6FF0";
 const MUTED = "#8D8AB3";
 const CARD_BORDER = "#E4E1F5";
 const API_BASE = "http://localhost:5000/api";
+// Turns a stored GridFS id into a loadable image URL.
+const imageSrc = (id) => (id ? `${API_BASE}/images/${id}` : "");
 
 export default function Learn({ onBack, onLogout }) {
   const [lessons, setLessons] = useState([]);
@@ -99,8 +101,8 @@ export default function Learn({ onBack, onLogout }) {
                       e.currentTarget.style.borderColor = CARD_BORDER;
                     }}
                   >
-                    {lesson.image_url ? (
-                      <img src={lesson.image_url} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />
+                    {lesson.image_id ? (
+                      <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />
                     ) : (
                       <div style={{ width: "100%", height: 120, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <BookOpen size={28} color={PAPER} />
@@ -132,10 +134,21 @@ function LessonDetail({ lesson }) {
   const goPrev = () => setCurrentIndex((i) => Math.max(0, i - 1));
   const goNext = () => setCurrentIndex((i) => Math.min(items.length - 1, i + 1));
 
+  // ← / → keys move between signs
+  useEffect(() => {
+    if (!started) return;
+    const onKey = (e) => {
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, items.length]);
+
   return (
     <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
-      {(!started || items.length === 0) && lesson.image_url && (
-        <img src={lesson.image_url} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "cover", display: "block" }} />
+      {(!started || items.length === 0) && lesson.image_id && (
+        <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", maxHeight: 320, objectFit: "cover", display: "block" }} />
       )}
       <div style={{ padding: "28px 32px" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK, margin: "0 0 8px", textAlign: "center" }}>
@@ -182,25 +195,77 @@ function LessonDetail({ lesson }) {
             <div
               style={{
                 border: `1px solid ${CARD_BORDER}`,
-                borderRadius: 16,
+                borderRadius: 20,
                 overflow: "hidden",
-                maxWidth: 320,
+                maxWidth: 400,
                 margin: "0 auto",
-                boxShadow: "0 4px 16px rgba(30,27,75,0.08)",
+                background: "#FFFFFF",
+                boxShadow: "0 12px 32px rgba(30,27,75,0.10)",
               }}
             >
-              {current.image_url && (
-                <img src={current.image_url} alt={current.label} style={{ width: "100%", height: 260, objectFit: "cover", display: "block" }} />
-              )}
-              <div style={{ padding: "20px 16px", textAlign: "center" }}>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 40, color: INK, marginBottom: 6 }}>
+              <div style={{ position: "relative", background: `linear-gradient(180deg, #FFFFFF 0%, ${PAPER} 100%)`, padding: "28px 24px 12px" }}>
+                <span
+                  style={{
+                    position: "absolute", top: 14, left: 14,
+                    minWidth: 34, height: 34, padding: "0 8px", boxSizing: "border-box",
+                    borderRadius: 10, background: INK, color: PAPER,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 16,
+                  }}
+                >
                   {current.label}
-                </div>
-                {current.description && <div style={{ fontSize: 14, color: MUTED, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{current.description}</div>}
+                </span>
+                {current.image_id ? (
+                  <img
+                    src={imageSrc(current.image_id)}
+                    alt={current.label}
+                    style={{ width: "100%", height: 260, objectFit: "contain", display: "block" }}
+                  />
+                ) : (
+                  <div style={{ height: 260, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 96, color: INK }}>
+                    {current.label}
+                  </div>
+                )}
               </div>
+
+              {current.description && (
+                <div style={{ padding: "18px 28px 26px", borderTop: `1px solid ${CARD_BORDER}` }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: SIGNAL, marginBottom: 8, textAlign: "center" }}>
+                    How to sign it
+                  </div>
+                  <div style={{ fontSize: 14.5, color: INK, opacity: 0.8, lineHeight: 1.7, whiteSpace: "pre-wrap", textAlign: "center" }}>
+                    {current.description}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 24 }}>
+            {/* Jump between signs */}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: 400, margin: "20px auto 0" }}>
+              {items.map((it, i) => {
+                const active = i === currentIndex;
+                return (
+                  <button
+                    key={it.id || i}
+                    onClick={() => setCurrentIndex(i)}
+                    aria-label={`Go to ${it.label}`}
+                    style={{
+                      minWidth: 34, height: 34, padding: "0 8px", boxSizing: "border-box",
+                      borderRadius: 10, cursor: "pointer",
+                      border: `1px solid ${active ? INK : CARD_BORDER}`,
+                      background: active ? INK : "#FFFFFF",
+                      color: active ? PAPER : MUTED,
+                      fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
+                      transition: "all 0.15s",
+                    }}
+                  >
+                    {it.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 22 }}>
               <button
                 onClick={goPrev}
                 disabled={currentIndex === 0}
@@ -208,7 +273,7 @@ function LessonDetail({ lesson }) {
                   display: "flex", alignItems: "center", gap: 6,
                   background: currentIndex === 0 ? PAPER : "#FFFFFF",
                   border: `1px solid ${CARD_BORDER}`,
-                  borderRadius: 10, padding: "9px 18px",
+                  borderRadius: 10, padding: "10px 20px",
                   color: currentIndex === 0 ? MUTED : INK,
                   fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
                   cursor: currentIndex === 0 ? "default" : "pointer",
@@ -218,7 +283,7 @@ function LessonDetail({ lesson }) {
                 ← Previous
               </button>
 
-              <div style={{ fontSize: 13, color: MUTED }}>
+              <div style={{ fontSize: 13, color: MUTED, minWidth: 56, textAlign: "center" }}>
                 {currentIndex + 1} of {items.length}
               </div>
 
@@ -229,7 +294,7 @@ function LessonDetail({ lesson }) {
                   display: "flex", alignItems: "center", gap: 6,
                   background: currentIndex === items.length - 1 ? PAPER : INK,
                   border: "none",
-                  borderRadius: 10, padding: "9px 18px",
+                  borderRadius: 10, padding: "10px 20px",
                   color: currentIndex === items.length - 1 ? MUTED : PAPER,
                   fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
                   cursor: currentIndex === items.length - 1 ? "default" : "pointer",

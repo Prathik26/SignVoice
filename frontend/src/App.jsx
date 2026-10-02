@@ -6,12 +6,11 @@ import Profile from "./Profile";
 import Learn from "./Learn";
 import ForgotPassword from "./ForgotPassword";
 import Admin from "./Admin";
-import AdminLessonImages from "./Adminlessionimages";
 
 const API_BASE = "http://localhost:5000/api";
 
 export default function App() {
-  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot" | "lesson-images"
+  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot"
   const [view, setView] = useState("home");
   const [authMode, setAuthMode] = useState("login");
   const [checkingSession, setCheckingSession] = useState(true);
@@ -44,10 +43,6 @@ export default function App() {
 
   if (view === "admin") {
     return <Admin onLogout={() => setView("home")} />;
-  }
-
-  if (view === "lesson-images") {
-    return <AdminLessonImages />;
   }
 
   if (view === "profile") {

@@ -23,9 +23,9 @@ function authHeaders(token) {
 }
 
 // Uploads a single image file to GridFS via the admin upload endpoint.
-// Returns the public serve URL (e.g. http://localhost:5000/api/images/<id>)
-// so it can be dropped straight into imageUrl / item.image_url state —
-// no schema change needed anywhere else.
+// Returns the GridFS file id. It is stored as image_id on the lesson / item,
+// and shown with imageSrc(id) below —
+// the database never stores a URL.
 async function uploadImage(file, token) {
   const formData = new FormData();
   formData.append("image", file);
@@ -37,8 +37,11 @@ async function uploadImage(file, token) {
   });
   if (!res.ok) throw new Error("Image upload failed");
   const data = await res.json();
-  return `${API_BASE}/images/${data.id}`;
+  return data.id;
 }
+
+// Turns a stored GridFS id into a URL the <img> tag can load.
+const imageSrc = (id) => (id ? `${API_BASE}/images/${id}` : "");
 
 function Card({ children, style }) {
   return (
@@ -328,12 +331,12 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
   const [title, setTitle] = useState(lesson.title || "");
   const [description, setDescription] = useState(lesson.description || "");
   const [content, setContent] = useState(lesson.content || "");
-  const [imageUrl, setImageUrl] = useState(lesson.image_url || "");
+  const [imageId, setImageId] = useState(lesson.image_id || "");
   const [items, setItems] = useState(lesson.items && lesson.items.length ? lesson.items : []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const addItem = () => setItems([...items, { label: "", image_url: "", description: "" }]);
+  const addItem = () => setItems([...items, { label: "", image_id: "", description: "" }]);
   const updateItem = (i, field, value) => {
     const next = [...items];
     next[i] = { ...next[i], [field]: value };
@@ -349,7 +352,7 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
       const res = await fetch(`${API_BASE}/admin/lessons${isNew ? "" : `/${lesson.id}`}`, {
         method: isNew ? "POST" : "PUT",
         headers: authHeaders(token),
-        body: JSON.stringify({ title, description, content, image_url: imageUrl, items }),
+        body: JSON.stringify({ title, description, content, image_id: imageId, items }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Something went wrong"); return; }
@@ -377,19 +380,19 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
         <div style={{ marginBottom: 14 }}>
           <label style={{ display: "block", fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Cover image</label>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-            <ImageUploadButton token={token} onUploaded={setImageUrl} label={imageUrl ? "Replace image" : "Upload image"} />
-            {imageUrl && (
+            <ImageUploadButton token={token} onUploaded={setImageId} label={imageId ? "Replace image" : "Upload image"} />
+            {imageId && (
               <button
-                onClick={() => setImageUrl("")}
+                onClick={() => setImageId("")}
                 style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343", fontSize: 12.5 }}
               >
                 Remove
               </button>
             )}
           </div>
-          {imageUrl && (
+          {imageId && (
             <img
-              src={imageUrl}
+              src={imageSrc(imageId)}
               alt="Preview"
               style={{ width: "100%", maxHeight: 140, objectFit: "cover", borderRadius: 8 }}
               onError={(e) => (e.currentTarget.style.display = "none")}
@@ -430,12 +433,12 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <ImageUploadButton
                 token={token}
-                onUploaded={(url) => updateItem(i, "image_url", url)}
-                label={item.image_url ? "Replace image" : "Upload image"}
+                onUploaded={(url) => updateItem(i, "image_id", url)}
+                label={item.image_id ? "Replace image" : "Upload image"}
               />
-              {item.image_url && (
+              {item.image_id && (
                 <button
-                  onClick={() => updateItem(i, "image_url", "")}
+                  onClick={() => updateItem(i, "image_id", "")}
                   style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343", fontSize: 12.5 }}
                 >
                   Remove
@@ -450,9 +453,9 @@ function LessonModal({ lesson, token, onClose, onSaved }) {
               rows={3}
               style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 13, fontFamily: "Inter, sans-serif", border: `1px solid ${CARD_BORDER}`, borderRadius: 8, outline: "none", resize: "vertical" }}
             />
-            {item.image_url && (
+            {item.image_id && (
               <img
-                src={item.image_url}
+                src={imageSrc(item.image_id)}
                 alt=""
                 style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 6, marginTop: 8 }}
                 onError={(e) => (e.currentTarget.style.display = "none")}
