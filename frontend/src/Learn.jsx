@@ -375,7 +375,7 @@ function LessonDetail({ lesson, done = [], onToggle }) {
 // Cover for a lesson card:
 // 1) the uploaded cover image, if the admin added one
 // 2) otherwise a collage of the lesson's first three signs (big letters on tilted cards)
-// 3) otherwise a dark cover showing the lesson title
+// 3) otherwise (word lessons with no signs) the word on a front card, with two blank cards behind it
 const COVER_H = 130;
 
 function LessonCover({ lesson }) {
@@ -423,10 +423,44 @@ function LessonCover({ lesson }) {
     );
   }
 
+  // Word lessons (no signs inside): same lavender collage, with the word on the front card
+  const word = lesson.title || "";
+  const wordSize = word.length <= 6 ? 26 : word.length <= 10 ? 22 : 17;
+  const cardBase = {
+    position: "absolute",
+    top: 27,
+    left: "calc(50% - 56px)",
+    width: 112,
+    height: 76,
+    boxSizing: "border-box",
+    background: "#FFFFFF",
+    border: `1px solid ${CARD_BORDER}`,
+    borderRadius: 10,
+    boxShadow: "0 6px 14px rgba(30,27,75,0.12)",
+  };
   return (
-    <div style={{ width: "100%", height: COVER_H, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ padding: "0 14px", textAlign: "center", fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 26, lineHeight: 1.15, color: PAPER }}>
-        {lesson.title}
+    <div style={{ position: "relative", width: "100%", height: COVER_H, background: "#EDEAFB", overflow: "hidden" }}>
+      <div style={{ ...cardBase, transform: "translateX(-26px) rotate(-12deg)", zIndex: 0 }} />
+      <div style={{ ...cardBase, transform: "translateX(26px) rotate(10deg)", zIndex: 0 }} />
+      <div
+        style={{
+          ...cardBase,
+          top: 24,
+          transform: "rotate(-2deg)",
+          zIndex: 2,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          padding: "0 8px",
+          fontFamily: "'Playfair Display', Georgia, serif",
+          fontWeight: 700,
+          fontSize: wordSize,
+          lineHeight: 1.1,
+          color: INK,
+        }}
+      >
+        {word}
       </div>
     </div>
   );
