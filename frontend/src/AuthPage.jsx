@@ -10,6 +10,10 @@ const SIGNAL = "#7C6FF0";
 const AMBER = "#5B8DEF";
 const MUTED = "#8D8AB3";
 
+// Wave layer is taller than the screen and shifted up so the darker wave area is what shows.
+// Tune this one value: more negative = waves appear lower/darker, 0 = old look.
+const WAVE_SHIFT = "-60vh";
+
 // (waveform removed — left panel is text-only)
 
 function Field({ icon: Icon, type, placeholder, value, onChange, showToggle, visible, onToggle }) {
@@ -136,16 +140,24 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; text-align: left; }
         body { display: block !important; place-items: normal !important; }
+        @media (max-height: 820px) {
+          .auth-card { padding: 22px 28px 24px !important; }
+          .auth-testimonial { margin-top: 18px !important; }
+          .auth-testimonial p { font-size: 14px !important; line-height: 1.5 !important; }
+        }
       `}</style>
 
       {/* Same animated wave backdrop as the landing page */}
       <div
         style={{
           position: "absolute",
-          inset: 0,
+          left: 0,
+          right: 0,
+          top: WAVE_SHIFT,
+          height: "200vh",
           zIndex: 0,
-          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 18%)",
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 18%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 10%)",
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 10%)",
         }}
       >
         <GradientWaves
@@ -236,6 +248,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           </div>
 
           <div
+            className="auth-card"
             style={{
               background: "#FFFFFF",
               borderRadius: "0 18px 18px 18px",
@@ -351,7 +364,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
           </div>
 
           {/* Testimonial */}
-          <div style={{ textAlign: "center", marginTop: 36, padding: "0 12px" }}>
+          <div className="auth-testimonial" style={{ textAlign: "center", marginTop: 36, padding: "0 12px" }}>
             <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 0.5, color: SIGNAL, opacity: 0.6 }}>
               "
             </div>
