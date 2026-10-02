@@ -374,72 +374,60 @@ function LessonDetail({ lesson, done = [], onToggle }) {
 
 // Cover for a lesson card:
 // 1) the uploaded cover image, if the admin added one
-// 2) otherwise a collage of the lesson's first signs (tilted cards)
-// 3) otherwise a dark text cover (range like A–J, or the book icon)
+// 2) otherwise a collage of the lesson's first three signs (big letters on tilted cards)
+// 3) otherwise a dark cover showing the lesson title
+const COVER_H = 130;
+
 function LessonCover({ lesson }) {
   const items = lesson.items || [];
   const sample = items.slice(0, 3);
 
   if (lesson.image_id) {
-    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />;
+    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: COVER_H, objectFit: "cover", display: "block" }} />;
   }
 
-  if (sample.some((it) => it.image_id)) {
+  if (sample.length > 0) {
     const tilt = sample.length === 1 ? [0] : sample.length === 2 ? [-8, 8] : [-12, -2, 10];
-    const lift = [0, -6, 4];
+    const top = [34, 26, 36];
     return (
-      <div style={{ position: "relative", width: "100%", height: 120, background: "#EDEAFB", overflow: "hidden" }}>
+      <div style={{ position: "relative", width: "100%", height: COVER_H, background: "#EDEAFB", overflow: "hidden" }}>
         {sample.map((it, i) => (
           <div
             key={it.id || i}
             style={{
               position: "absolute",
-              top: 20 + lift[i],
-              left: `calc(50% + ${(i - (sample.length - 1) / 2) * 42}px - 29px)`,
-              width: 58,
-              height: 80,
+              top: top[i],
+              left: `calc(50% + ${(i - (sample.length - 1) / 2) * 38}px - 28px)`,
+              width: 56,
+              height: 76,
               boxSizing: "border-box",
-              padding: 3,
               background: "#FFFFFF",
               border: `1px solid ${CARD_BORDER}`,
               borderRadius: 10,
               boxShadow: "0 6px 14px rgba(30,27,75,0.12)",
               transform: `rotate(${tilt[i]}deg)`,
               zIndex: i === 1 ? 2 : 1,
-              overflow: "hidden",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: "'Playfair Display', serif",
+              fontFamily: "'Playfair Display', Georgia, serif",
               fontWeight: 700,
-              fontSize: 26,
+              fontSize: 28,
               color: INK,
             }}
           >
-            {it.image_id ? (
-              <img src={imageSrc(it.image_id)} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
-            ) : (
-              it.label
-            )}
+            {it.label}
           </div>
         ))}
       </div>
     );
   }
 
-  const range = items.length > 1 ? `${items[0].label}–${items[items.length - 1].label}` : "";
   return (
-    <div style={{ width: "100%", height: 120, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-      {range ? (
-        <>
-          <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 34, color: PAPER }}>{range}</div>
-          <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{items.length} signs</div>
-        </>
-      ) : (
-        <div style={{ padding: "0 14px", textAlign: "center", fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 26, lineHeight: 1.15, color: PAPER }}>
-          {lesson.title}
-        </div>
-      )}
+    <div style={{ width: "100%", height: COVER_H, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ padding: "0 14px", textAlign: "center", fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 26, lineHeight: 1.15, color: PAPER }}>
+        {lesson.title}
+      </div>
     </div>
   );
 }
