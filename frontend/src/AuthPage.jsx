@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
 import Logo from "./Logo";
+import GradientWaves from "./components/GradientWaves";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -124,7 +125,8 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
       style={{
         minHeight: "100vh",
         width: "100vw",
-        display: "flex",
+        position: "relative",
+        overflow: "hidden",
         fontFamily: "Inter, sans-serif",
         background: PAPER,
         textAlign: "left",
@@ -132,153 +134,76 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
     >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-        @keyframes pulse { 0%,100% { opacity: 0.55; r: 5; } 50% { opacity: 1; r: 7; } }
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; text-align: left; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      {/* Left panel */}
+      {/* Same animated wave backdrop as the landing page */}
       <div
         style={{
-          flex: "0 0 42%",
-          minHeight: "100vh",
-          background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "48px 44px",
-          boxSizing: "border-box",
-          textAlign: "left",
+          position: "absolute",
+          inset: 0,
+          zIndex: 0,
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 18%)",
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 18%)",
         }}
-        className="signvoice-left"
       >
-        <div>
-          <button
-            onClick={onBackHome}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 700,
-              fontSize: 22,
-              letterSpacing: "0.02em",
-              color: PAPER,
-              background: "none",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-            }}
-          >
-            <Logo size={30} />
-            SignVoice
-          </button>
-          <p style={{ color: MUTED, fontSize: 14, marginTop: 8, maxWidth: 260, lineHeight: 1.6 }}>
-            Bringing communication through sign language.
-          </p>
-        </div>
-
-        <div
-          style={{
-            fontFamily: "'Playfair Display', serif",
-            fontWeight: 700,
-            fontSize: 40,
-            lineHeight: 1.15,
-            color: PAPER,
-          }}
-        >
-          <div>Learn.</div>
-          <div style={{ color: MUTED }}>Practice.</div>
-          <div style={{ color: SIGNAL }}>Communicate.</div>
-        </div>
-
-        <div style={{ maxWidth: 280 }}>
-          <div
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: 42,
-              lineHeight: 0.5,
-              color: SIGNAL,
-              opacity: 0.6,
-            }}
-          >
-            "
-          </div>
-          <p
-            style={{
-              fontSize: 16,
-              lineHeight: 1.6,
-              color: PAPER,
-              fontStyle: "italic",
-              margin: "8px 0 0",
-            }}
-          >
-            My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
-          </p>
-          <div
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: 42,
-              lineHeight: 0.5,
-              color: SIGNAL,
-              opacity: 0.6,
-              textAlign: "right",
-              margin: "0 0 6px",
-            }}
-          >
-            "
-          </div>
-          <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
-            — Aditya, SignVoice learner
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: "50%",
-              background: SIGNAL,
-              display: "inline-block",
-              animation: "pulse 2.8s ease-in-out infinite",
-            }}
-          />
-          <span style={{ color: MUTED, fontSize: 12, letterSpacing: "0.04em", fontFamily: "'Playfair Display', serif" }}>
-            recognizing gestures in real time
-          </span>
-        </div>
+        <GradientWaves
+          horizonColor="#C4B5FD"
+          waveColor="#3832b1"
+          crestColor="#FFFFFF"
+          speed={0.4}
+          amplitude={5}
+          waveScale={0.6}
+          waveRatio={0.9}
+          swell={35}
+          turbulence={20}
+          tilt={1.11}
+          zoom={1}
+          height={6}
+          fogDepth={15}
+          detail="medium"
+          brightness={1}
+          opacity={1}
+          mouseInteraction
+          parallaxStrength={0.5}
+          grain
+          grainIntensity={0.05}
+        />
       </div>
 
-      {/* Right panel */}
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 24,
-        }}
-      >
-        <div style={{ width: "100%", maxWidth: 380 }}>
-          <button
-            onClick={onBackHome}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              background: "none",
-              border: "none",
-              color: MUTED,
-              fontSize: 13,
-              cursor: "pointer",
-              padding: 0,
-              marginBottom: 20,
-            }}
-          >
-            ← Back to home
-          </button>
+      {/* Nav — mirrors the landing page */}
+      <div style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 48px" }}>
+        <button
+          onClick={onBackHome}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            fontFamily: "'Playfair Display', serif",
+            fontWeight: 700,
+            fontSize: 20,
+            color: INK,
+            background: "none",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+          }}
+        >
+          <Logo size={34} badge />
+          SignVoice
+        </button>
+        <button
+          onClick={onBackHome}
+          style={{ background: "none", border: "none", color: INK, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, cursor: "pointer" }}
+        >
+          ← Back to home
+        </button>
+      </div>
 
+      {/* Auth card */}
+      <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "center", padding: "12px 24px 48px" }}>
+        <div style={{ width: "100%", maxWidth: 420 }}>
           <div style={{ display: "flex", gap: 4, position: "relative", zIndex: 2 }}>
             {["login", "signup"].map((m) => {
               const isActive = mode === m;
@@ -298,7 +223,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
                     borderTopRightRadius: 14,
                     cursor: "pointer",
                     color: isActive ? INK : MUTED,
-                    background: isActive ? "#FFFFFF" : "#EDEAFB",
+                    background: isActive ? "#FFFFFF" : "rgba(255,255,255,0.7)",
                     boxShadow: isActive ? "0 -6px 14px rgba(30,27,75,0.08)" : "none",
                     marginBottom: isActive ? -1 : 6,
                     transition: "all 0.2s ease",
@@ -315,123 +240,133 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
               background: "#FFFFFF",
               borderRadius: "0 18px 18px 18px",
               padding: "32px 32px 36px",
-              boxShadow: "0 20px 48px rgba(30,27,75,0.14), 0 4px 12px rgba(30,27,75,0.08)",
+              boxShadow: "0 24px 56px rgba(30,27,75,0.22), 0 4px 12px rgba(30,27,75,0.10)",
               position: "relative",
               zIndex: 1,
             }}
           >
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
-            {mode === "login" ? "Welcome back" : "Create your account"}
-          </h1>
-          <p style={{ color: MUTED, fontSize: 14, margin: "0 0 28px" }}>
-            {mode === "login"
-              ? "Log in to continue learning and practicing."
-              : "Start learning sign language today."}
-          </p>
-
-          {mode === "signup" && (
-            <Field icon={User} type="text" placeholder="Full name" value={form.name} onChange={update("name")} />
-          )}
-          <Field icon={Mail} type="email" placeholder="Email address" value={form.email} onChange={update("email")} />
-          <Field
-            icon={Lock}
-            type="password"
-            placeholder="Password"
-            value={form.password}
-            onChange={update("password")}
-            showToggle
-            visible={showPw}
-            onToggle={() => setShowPw(!showPw)}
-          />
-          {mode === "signup" && (
-            <Field icon={Lock} type="password" placeholder="Confirm password" value={form.confirm} onChange={update("confirm")} />
-          )}
-
-          {mode === "login" && (
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 20, marginTop: -4 }}>
-              <button
-                type="button"
-                onClick={onForgotPassword}
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  fontSize: 13,
-                  color: SIGNAL,
-                  textDecoration: "none",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                }}
-              >
-                Forgot password?
-              </button>
-            </div>
-          )}
-
-          {error && (
-            <p style={{ color: "#D14343", fontSize: 13, marginBottom: 14, marginTop: -6 }}>
-              {error}
+            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 600, color: INK, margin: "0 0 6px" }}>
+              {mode === "login" ? "Welcome back" : "Create your account"}
+            </h1>
+            <p style={{ color: MUTED, fontSize: 14, margin: "0 0 28px" }}>
+              {mode === "login"
+                ? "Log in to continue learning and practicing."
+                : "Start learning sign language today."}
             </p>
-          )}
 
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            style={{
-              width: "100%",
-              padding: "13px 0",
-              background: INK,
-              color: PAPER,
-              border: "none",
-              borderRadius: 10,
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: loading ? "default" : "pointer",
-              opacity: loading ? 0.7 : 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              marginTop: mode === "signup" ? 8 : 0,
-              transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
-              boxShadow: "0 2px 6px rgba(30,27,75,0.18)",
-            }}
-            onMouseEnter={(e) => {
-              if (loading) return;
-              e.currentTarget.style.background = INK_2;
-              e.currentTarget.style.boxShadow = "0 6px 16px rgba(30,27,75,0.28)";
-              e.currentTarget.style.transform = "translateY(-1px)";
-            }}
-            onMouseLeave={(e) => {
-              if (loading) return;
-              e.currentTarget.style.background = INK;
-              e.currentTarget.style.boxShadow = "0 2px 6px rgba(30,27,75,0.18)";
-              e.currentTarget.style.transform = "translateY(0)";
-            }}
-          >
-            {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
-            {!loading && <ArrowRight size={16} />}
-          </button>
+            {mode === "signup" && (
+              <Field icon={User} type="text" placeholder="Full name" value={form.name} onChange={update("name")} />
+            )}
+            <Field icon={Mail} type="email" placeholder="Email address" value={form.email} onChange={update("email")} />
+            <Field
+              icon={Lock}
+              type="password"
+              placeholder="Password"
+              value={form.password}
+              onChange={update("password")}
+              showToggle
+              visible={showPw}
+              onToggle={() => setShowPw(!showPw)}
+            />
+            {mode === "signup" && (
+              <Field icon={Lock} type="password" placeholder="Confirm password" value={form.confirm} onChange={update("confirm")} />
+            )}
 
-          <p style={{ textAlign: "center", fontSize: 13, color: MUTED, marginTop: 22 }}>
-            {mode === "login" ? "New to SignVoice?" : "Already have an account?"}{" "}
+            {mode === "login" && (
+              <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 20, marginTop: -4 }}>
+                <button
+                  type="button"
+                  onClick={onForgotPassword}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    fontSize: 13,
+                    color: SIGNAL,
+                    textDecoration: "none",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
+
+            {error && (
+              <p style={{ color: "#D14343", fontSize: 13, marginBottom: 14, marginTop: -6 }}>
+                {error}
+              </p>
+            )}
+
             <button
-              onClick={() => setMode(mode === "login" ? "signup" : "login")}
-              style={{ background: "none", border: "none", color: SIGNAL, fontWeight: 600, cursor: "pointer", padding: 0, fontSize: 13 }}
+              onClick={handleSubmit}
+              disabled={loading}
+              style={{
+                width: "100%",
+                padding: "13px 0",
+                background: INK,
+                color: PAPER,
+                border: "none",
+                borderRadius: 10,
+                fontFamily: "'Playfair Display', serif",
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: loading ? "default" : "pointer",
+                opacity: loading ? 0.7 : 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                marginTop: mode === "signup" ? 8 : 0,
+                transition: "background 0.15s, box-shadow 0.15s, transform 0.15s",
+                boxShadow: "0 2px 6px rgba(30,27,75,0.18)",
+              }}
+              onMouseEnter={(e) => {
+                if (loading) return;
+                e.currentTarget.style.background = INK_2;
+                e.currentTarget.style.boxShadow = "0 6px 16px rgba(30,27,75,0.28)";
+                e.currentTarget.style.transform = "translateY(-1px)";
+              }}
+              onMouseLeave={(e) => {
+                if (loading) return;
+                e.currentTarget.style.background = INK;
+                e.currentTarget.style.boxShadow = "0 2px 6px rgba(30,27,75,0.18)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
             >
-              {mode === "login" ? "Sign up" : "Log in"}
+              {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
+              {!loading && <ArrowRight size={16} />}
             </button>
-          </p>
+
+            <p style={{ textAlign: "center", fontSize: 13, color: MUTED, marginTop: 22 }}>
+              {mode === "login" ? "New to SignVoice?" : "Already have an account?"}{" "}
+              <button
+                onClick={() => setMode(mode === "login" ? "signup" : "login")}
+                style={{ background: "none", border: "none", color: SIGNAL, fontWeight: 600, cursor: "pointer", padding: 0, fontSize: 13 }}
+              >
+                {mode === "login" ? "Sign up" : "Log in"}
+              </button>
+            </p>
+          </div>
+
+          {/* Testimonial */}
+          <div style={{ textAlign: "center", marginTop: 36, padding: "0 12px" }}>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 0.5, color: SIGNAL, opacity: 0.6 }}>
+              "
+            </div>
+            <p style={{ fontSize: 16, lineHeight: 1.6, color: INK, fontStyle: "italic", margin: "10px 0 0" }}>
+              My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
+            </p>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 1, color: SIGNAL, opacity: 0.6 }}>
+              "
+            </div>
+            <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
+              — Aditya, SignVoice learner
+            </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 760px) {
-          .signvoice-left { display: none !important; }
-        }
-      `}</style>
     </div>
   );
 }
