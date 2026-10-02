@@ -140,6 +140,8 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; text-align: left; }
         body { display: block !important; place-items: normal !important; }
+        @keyframes pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+        @media (max-width: 860px) { .auth-left { display: none !important; } }
         @media (max-height: 820px) {
           .auth-card { padding: 22px 28px 24px !important; }
           .auth-testimonial { margin-top: 18px !important; }
@@ -215,7 +217,55 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
 
       {/* Auth card */}
       <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "center", padding: "12px 24px 48px" }}>
-        <div style={{ width: "100%", maxWidth: 420 }}>
+        <div style={{ width: "100%", maxWidth: 960, display: "flex", alignItems: "stretch", gap: 24, justifyContent: "center" }}>
+          {/* Left card — tagline + testimonial */}
+          <div
+            className="auth-left"
+            style={{
+              flex: "1 1 0",
+              minWidth: 0,
+              boxSizing: "border-box",
+              borderRadius: 20,
+              background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`,
+              padding: "36px 36px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: 28,
+              boxShadow: "0 24px 56px rgba(30,27,75,0.22), 0 4px 12px rgba(30,27,75,0.10)",
+            }}
+          >
+            <p style={{ color: MUTED, fontSize: 14, lineHeight: 1.6, maxWidth: 260, margin: 0 }}>
+              Bringing communication through sign language.
+            </p>
+
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 38, lineHeight: 1.15, color: PAPER }}>
+              <div>Learn.</div>
+              <div style={{ color: MUTED }}>Practice.</div>
+              <div style={{ color: SIGNAL }}>Communicate.</div>
+            </div>
+
+            <div style={{ maxWidth: 300 }}>
+              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 42, lineHeight: 0.5, color: SIGNAL, opacity: 0.6 }}>"</div>
+              <p style={{ fontSize: 15, lineHeight: 1.6, color: PAPER, fontStyle: "italic", margin: "8px 0 0" }}>
+                My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
+              </p>
+              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 42, lineHeight: 0.5, color: SIGNAL, opacity: 0.6, textAlign: "right", margin: "0 0 10px" }}>"</div>
+              <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
+                — Aditya, SignVoice learner
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: SIGNAL, display: "inline-block", animation: "pulse 2.8s ease-in-out infinite" }} />
+              <span style={{ color: MUTED, fontSize: 12, letterSpacing: "0.04em", fontFamily: "'Playfair Display', serif" }}>
+                recognizing gestures in real time
+              </span>
+            </div>
+          </div>
+
+          {/* Right column — form card */}
+          <div style={{ flex: "0 0 420px", maxWidth: "100%" }}>
           <div style={{ display: "flex", gap: 4, position: "relative", zIndex: 2 }}>
             {["login", "signup"].map((m) => {
               const isActive = mode === m;
@@ -363,20 +413,6 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
             </p>
           </div>
 
-          {/* Testimonial */}
-          <div className="auth-testimonial" style={{ textAlign: "center", marginTop: 36, padding: "0 12px" }}>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 0.5, color: SIGNAL, opacity: 0.6 }}>
-              "
-            </div>
-            <p style={{ fontSize: 16, lineHeight: 1.6, color: INK, fontStyle: "italic", margin: "10px 0 0" }}>
-              My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
-            </p>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 1, color: SIGNAL, opacity: 0.6 }}>
-              "
-            </div>
-            <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
-              — Aditya, SignVoice learner
-            </div>
           </div>
         </div>
       </div>
