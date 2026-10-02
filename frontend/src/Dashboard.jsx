@@ -54,6 +54,16 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
   const [active, setActive] = useState("dashboard");
   const [hoveredModule, setHoveredModule] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [progressStats, setProgressStats] = useState({ signs_learned: 0, total_signs: 0 });
+
+  // Real numbers from the Learn module instead of the placeholders above
+  const statCards = STATS.map((st) =>
+    st.label === "Signs learned" ? { ...st, value: String(progressStats.signs_learned) } : st
+  );
+  const progressData = [
+    { name: "Learned", value: progressStats.signs_learned },
+    { name: "Remaining", value: progressStats.total_signs > 0 ? Math.max(progressStats.total_signs - progressStats.signs_learned, 0) : 1 },
+  ];
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -62,6 +72,10 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
       setLoading(false);
       return;
     }
+    fetch(`${API_BASE}/progress`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((d) => setProgressStats({ signs_learned: d.signs_learned || 0, total_signs: d.total_signs || 0 }))
+      .catch(() => {});
     fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
         if (!res.ok) throw new Error("Session expired");
@@ -274,7 +288,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
         {/* Stats + progress pie, side by side */}
         <div style={{ display: "flex", gap: 16, marginBottom: 32, alignItems: "stretch" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
-            {STATS.map((stat) => (
+            {statCards.map((stat) => (
               <div key={stat.label} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 1px 3px rgba(30,27,75,0.06)" }}>
                 <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
                 <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>{stat.label}</div>
@@ -302,7 +316,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={PROGRESS_DATA}
+                    data={progressData}
                     dataKey="value"
                     nameKey="name"
                     innerRadius={38}
@@ -310,7 +324,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
                     startAngle={90}
                     endAngle={-270}
                   >
-                    {PROGRESS_DATA.map((entry, i) => (
+                    {progressData.map((entry, i) => (
                       <Cell key={entry.name} fill={PROGRESS_COLORS[i]} stroke="none" />
                     ))}
                   </Pie>
@@ -319,7 +333,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
               </ResponsiveContainer>
             </div>
             <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 10 }}>
-              {PROGRESS_DATA.map((entry, i) => (
+              {progressData.map((entry, i) => (
                 <div key={entry.name} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", background: PROGRESS_COLORS[i], display: "inline-block" }} />
                   <span style={{ fontSize: 12, color: MUTED }}>{entry.name}</span>
