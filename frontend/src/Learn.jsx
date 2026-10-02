@@ -194,16 +194,20 @@ function LessonDetail({ lesson }) {
           <>
             <div
               style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "stretch",
                 border: `1px solid ${CARD_BORDER}`,
                 borderRadius: 20,
                 overflow: "hidden",
-                maxWidth: 400,
+                maxWidth: 720,
                 margin: "0 auto",
                 background: "#FFFFFF",
                 boxShadow: "0 12px 32px rgba(30,27,75,0.10)",
               }}
             >
-              <div style={{ position: "relative", background: `linear-gradient(180deg, #FFFFFF 0%, ${PAPER} 100%)`, padding: "28px 24px 12px" }}>
+              {/* Image panel — plain white so the white-background PNGs blend in */}
+              <div style={{ position: "relative", flex: "0 0 300px", maxWidth: "100%", background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
                 <span
                   style={{
                     position: "absolute", top: 14, left: 14,
@@ -228,20 +232,19 @@ function LessonDetail({ lesson }) {
                 )}
               </div>
 
-              {current.description && (
-                <div style={{ padding: "18px 28px 26px", borderTop: `1px solid ${CARD_BORDER}` }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: SIGNAL, marginBottom: 8, textAlign: "center" }}>
-                    How to sign it
-                  </div>
-                  <div style={{ fontSize: 14.5, color: INK, opacity: 0.8, lineHeight: 1.7, whiteSpace: "pre-wrap", textAlign: "center" }}>
-                    {current.description}
-                  </div>
+              {/* Instructions panel */}
+              <div style={{ flex: "1 1 260px", padding: "28px 32px", display: "flex", flexDirection: "column", justifyContent: "center", background: PAPER, borderLeft: `1px solid ${CARD_BORDER}`, boxSizing: "border-box" }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: SIGNAL, marginBottom: 10 }}>
+                  How to sign it
                 </div>
-              )}
+                <div style={{ fontSize: 15, color: INK, opacity: 0.85, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
+                  {current.description || "No description yet."}
+                </div>
+              </div>
             </div>
 
             {/* Jump between signs */}
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: 400, margin: "20px auto 0" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: 720, margin: "18px auto 0" }}>
               {items.map((it, i) => {
                 const active = i === currentIndex;
                 return (
