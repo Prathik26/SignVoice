@@ -29,12 +29,15 @@ def create_app():
     from auth import auth_bp
     from admin import admin_bp
     from feedback import feedback_bp
+    from progress import progress_bp
     from lessons import content_bp   # learner lessons + image upload/serve (replaces lessons_bp, admin_images_bp, images_bp)
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
     app.register_blueprint(content_bp, url_prefix="/api")
+    app.register_blueprint(progress_bp, url_prefix="/api/progress")
+    app.register_blueprint(progress_bp, url_prefix="/api/progress")
 
     # --- Mongo indexes (idempotent, run at startup) ---
     ensure_indexes()
