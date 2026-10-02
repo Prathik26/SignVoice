@@ -16,14 +16,40 @@ export default function Learn({ onBack, onLogout }) {
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [progress, setProgress] = useState({}); // { lessonId: { completed_items: [itemId], completed } }
   const token = localStorage.getItem("token");
+  const authHeaders = { Authorization: `Bearer ${token}` };
 
   useEffect(() => {
-    fetch(`${API_BASE}/lessons`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => setLessons(data.lessons || []))
+    Promise.all([
+      fetch(`${API_BASE}/lessons`, { headers: authHeaders }).then((r) => r.json()),
+      fetch(`${API_BASE}/progress`, { headers: authHeaders }).then((r) => r.json()).catch(() => ({})),
+    ])
+      .then(([l, p]) => {
+        setLessons(l.lessons || []);
+        setProgress(p.progress || {});
+      })
       .finally(() => setLoading(false));
   }, []);
+
+  const toggleItem = (lessonId, itemId, learned) => {
+    // update the screen immediately, then sync with the server's answer
+    setProgress((prev) => {
+      const cur = prev[lessonId] || { completed_items: [], completed: false };
+      const set = new Set(cur.completed_items);
+      if (learned) set.add(itemId);
+      else set.delete(itemId);
+      return { ...prev, [lessonId]: { ...cur, completed_items: [...set] } };
+    });
+    fetch(`${API_BASE}/progress/lessons/${lessonId}/items/${itemId}`, {
+      method: "PUT",
+      headers: { ...authHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ learned }),
+    })
+      .then((r) => r.json())
+      .then((p) => p.progress && setProgress(p.progress))
+      .catch(() => {});
+  };
 
   return (
     <div style={{ minHeight: "100vh", width: "100vw", background: PAPER, fontFamily: "Inter, sans-serif" }}>
@@ -59,7 +85,11 @@ export default function Learn({ onBack, onLogout }) {
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
         ) : selected ? (
-          <LessonDetail lesson={selected} />
+          <LessonDetail
+            lesson={selected}
+            done={(progress[selected.id] || {}).completed_items || []}
+            onToggle={(itemId, learned) => toggleItem(selected.id, itemId, learned)}
+          />
         ) : (
           <>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, fontWeight: 700, color: INK, margin: "0 0 24px" }}>
@@ -101,18 +131,24 @@ export default function Learn({ onBack, onLogout }) {
                       e.currentTarget.style.borderColor = CARD_BORDER;
                     }}
                   >
-                    {lesson.image_id ? (
-                      <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />
-                    ) : (
-                      <div style={{ width: "100%", height: 120, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <BookOpen size={28} color={PAPER} />
-                      </div>
-                    )}
+                    <LessonCover lesson={lesson} />
                     <div style={{ padding: "14px 16px" }}>
                       <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK, marginBottom: 4 }}>
                         {lesson.title}
                       </div>
                       <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.4 }}>{lesson.description}</div>
+                      {(lesson.items || []).length > 0 && (() => {
+                        const total = lesson.items.length;
+                        const n = Math.min(((progress[lesson.id] || {}).completed_items || []).length, total);
+                        return (
+                          <div style={{ marginTop: 10 }}>
+                            <div style={{ height: 5, borderRadius: 3, background: "#EAE7F7", overflow: "hidden" }}>
+                              <div style={{ width: `${(n / total) * 100}%`, height: "100%", background: SIGNAL, transition: "width 0.3s" }} />
+                            </div>
+                            <div style={{ fontSize: 11.5, color: MUTED, marginTop: 5 }}>{n} of {total} learned</div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </button>
                 ))}
@@ -125,11 +161,13 @@ export default function Learn({ onBack, onLogout }) {
   );
 }
 
-function LessonDetail({ lesson }) {
+function LessonDetail({ lesson, done = [], onToggle }) {
   const items = lesson.items || [];
   const [started, setStarted] = useState(items.length === 0); // no items = nothing to "start", just show content
   const [currentIndex, setCurrentIndex] = useState(0);
   const current = items[currentIndex];
+  const isDone = (it) => !!it && done.includes(it.id);
+  const learnedCount = items.filter(isDone).length;
 
   const goPrev = () => setCurrentIndex((i) => Math.max(0, i - 1));
   const goNext = () => setCurrentIndex((i) => Math.min(items.length - 1, i + 1));
@@ -240,6 +278,21 @@ function LessonDetail({ lesson }) {
                 <div style={{ fontSize: 15, color: INK, opacity: 0.85, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
                   {current.description || "No description yet."}
                 </div>
+                {onToggle && current.id && (
+                  <button
+                    onClick={() => onToggle(current.id, !isDone(current))}
+                    style={{
+                      alignSelf: "flex-start", marginTop: 20, padding: "10px 18px", borderRadius: 10, cursor: "pointer",
+                      fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
+                      background: isDone(current) ? "#E6F6EC" : INK,
+                      color: isDone(current) ? "#1E7A45" : PAPER,
+                      border: isDone(current) ? "1px solid #BFE5CC" : "1px solid transparent",
+                      transition: "all 0.15s",
+                    }}
+                  >
+                    {isDone(current) ? "✓ Learned" : "Mark as learned"}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -247,6 +300,7 @@ function LessonDetail({ lesson }) {
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: 720, margin: "18px auto 0" }}>
               {items.map((it, i) => {
                 const active = i === currentIndex;
+                const learned = isDone(it);
                 return (
                   <button
                     key={it.id || i}
@@ -255,9 +309,9 @@ function LessonDetail({ lesson }) {
                     style={{
                       minWidth: 34, height: 34, padding: "0 8px", boxSizing: "border-box",
                       borderRadius: 10, cursor: "pointer",
-                      border: `1px solid ${active ? INK : CARD_BORDER}`,
-                      background: active ? INK : "#FFFFFF",
-                      color: active ? PAPER : MUTED,
+                      border: `1px solid ${active ? INK : learned ? "#BFE5CC" : CARD_BORDER}`,
+                      background: active ? INK : learned ? "#E6F6EC" : "#FFFFFF",
+                      color: active ? PAPER : learned ? "#1E7A45" : MUTED,
                       fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14,
                       transition: "all 0.15s",
                     }}
@@ -268,7 +322,11 @@ function LessonDetail({ lesson }) {
               })}
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 22 }}>
+            <div style={{ textAlign: "center", fontSize: 12.5, color: MUTED, marginTop: 12 }}>
+              {learnedCount} of {items.length} signs learned
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 18 }}>
               <button
                 onClick={goPrev}
                 disabled={currentIndex === 0}
@@ -310,6 +368,78 @@ function LessonDetail({ lesson }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+// Cover for a lesson card:
+// 1) the uploaded cover image, if the admin added one
+// 2) otherwise a collage of the lesson's first signs (tilted cards)
+// 3) otherwise a dark text cover (range like A–J, or the book icon)
+function LessonCover({ lesson }) {
+  const items = lesson.items || [];
+  const sample = items.slice(0, 3);
+
+  if (lesson.image_id) {
+    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: 120, objectFit: "cover", display: "block" }} />;
+  }
+
+  if (sample.some((it) => it.image_id)) {
+    const tilt = sample.length === 1 ? [0] : sample.length === 2 ? [-8, 8] : [-12, -2, 10];
+    const lift = [0, -6, 4];
+    return (
+      <div style={{ position: "relative", width: "100%", height: 120, background: "#EDEAFB", overflow: "hidden" }}>
+        {sample.map((it, i) => (
+          <div
+            key={it.id || i}
+            style={{
+              position: "absolute",
+              top: 20 + lift[i],
+              left: `calc(50% + ${(i - (sample.length - 1) / 2) * 42}px - 29px)`,
+              width: 58,
+              height: 80,
+              boxSizing: "border-box",
+              padding: 3,
+              background: "#FFFFFF",
+              border: `1px solid ${CARD_BORDER}`,
+              borderRadius: 10,
+              boxShadow: "0 6px 14px rgba(30,27,75,0.12)",
+              transform: `rotate(${tilt[i]}deg)`,
+              zIndex: i === 1 ? 2 : 1,
+              overflow: "hidden",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: "'Playfair Display', serif",
+              fontWeight: 700,
+              fontSize: 26,
+              color: INK,
+            }}
+          >
+            {it.image_id ? (
+              <img src={imageSrc(it.image_id)} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+            ) : (
+              it.label
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const range = items.length > 1 ? `${items[0].label}–${items[items.length - 1].label}` : "";
+  return (
+    <div style={{ width: "100%", height: 120, background: `linear-gradient(160deg, ${INK} 0%, ${INK_2} 100%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      {range ? (
+        <>
+          <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 34, color: PAPER }}>{range}</div>
+          <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{items.length} signs</div>
+        </>
+      ) : (
+        <div style={{ padding: "0 14px", textAlign: "center", fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 26, lineHeight: 1.15, color: PAPER }}>
+          {lesson.title}
+        </div>
+      )}
     </div>
   );
 }
