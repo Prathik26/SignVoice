@@ -202,7 +202,7 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
       </div>
 
       {/* Auth card */}
-      <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "center", padding: "12px 24px 48px" }}>
+      <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "center", padding: "32px 24px 60px" }}>
         <div style={{ width: "100%", maxWidth: 420 }}>
           <div style={{ display: "flex", gap: 4, position: "relative", zIndex: 2 }}>
             {["login", "signup"].map((m) => {
@@ -348,22 +348,6 @@ export default function AuthPage({ onAuthSuccess, onBackHome, initialMode = "log
                 {mode === "login" ? "Sign up" : "Log in"}
               </button>
             </p>
-          </div>
-
-          {/* Testimonial */}
-          <div style={{ textAlign: "center", marginTop: 36, padding: "0 12px" }}>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 0.5, color: SIGNAL, opacity: 0.6 }}>
-              "
-            </div>
-            <p style={{ fontSize: 16, lineHeight: 1.6, color: INK, fontStyle: "italic", margin: "10px 0 0" }}>
-              My deaf coworker signed something to me, and I actually understood it. First time that's ever happened.
-            </p>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 44, lineHeight: 1, color: SIGNAL, opacity: 0.6 }}>
-              "
-            </div>
-            <div style={{ fontSize: 13, color: MUTED, fontFamily: "'Playfair Display', serif" }}>
-              — Aditya, SignVoice learner
-            </div>
           </div>
         </div>
       </div>
