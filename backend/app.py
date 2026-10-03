@@ -37,7 +37,6 @@ def create_app():
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
     app.register_blueprint(content_bp, url_prefix="/api")
     app.register_blueprint(progress_bp, url_prefix="/api/progress")
-    app.register_blueprint(progress_bp, url_prefix="/api/progress")
 
     # --- Mongo indexes (idempotent, run at startup) ---
     ensure_indexes()
