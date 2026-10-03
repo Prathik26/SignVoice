@@ -346,7 +346,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
 
         {/* Module list — horizontal rows instead of a grid */}
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
-          Modules
+          Features
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {MODULES.map((mod) => {
