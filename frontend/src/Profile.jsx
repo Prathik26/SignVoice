@@ -4,6 +4,7 @@ import {
   User as UserIcon, Flame, Award, Sparkles, ChevronDown,
 } from "lucide-react";
 import Logo from "./Logo";
+import AppNav from "./AppNav";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 const INK = "#1E1B4B";
@@ -57,7 +58,7 @@ function Field({ label, value, onChange, type = "text" }) {
   );
 }
 
-export default function Profile({ onNavigateDashboard, onLogout }) {
+export default function Profile({ onNavigateDashboard, onLogout, onNavigate }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -159,105 +160,24 @@ export default function Profile({ onNavigateDashboard, onLogout }) {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", flexDirection: "column", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      {/* Sidebar (same as Dashboard) */}
-      <div
-        style={{
-          width: 240,
-          flexShrink: 0,
-          minHeight: "100vh",
-          background: `linear-gradient(180deg, ${INK} 0%, ${INK_2} 100%)`,
-          display: "flex",
-          flexDirection: "column",
-          padding: "28px 18px",
-          boxSizing: "border-box",
+      <AppNav
+        current="profile"
+        onNavigate={(key) => {
+          if (key === "dashboard" && onNavigateDashboard) onNavigateDashboard();
+          else if (onNavigate) onNavigate(key);
         }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, padding: "0 10px", marginBottom: 36 }}>
-          <Logo size={26} />
-          SignVoice
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                onClick={item.key === "dashboard" ? onNavigateDashboard : undefined}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: "none",
-                  background: "transparent",
-                  color: MUTED,
-                  fontSize: 14,
-                  fontFamily: "Inter, sans-serif",
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
-              >
-                <Icon size={17} />
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "10px 12px",
-            borderRadius: 10,
-            border: "none",
-            background: "rgba(124,111,240,0.25)",
-            color: PAPER,
-            fontSize: 14,
-            fontWeight: 600,
-            fontFamily: "Inter, sans-serif",
-            cursor: "default",
-            textAlign: "left",
-            marginBottom: 4,
-          }}
-        >
-          <UserIcon size={17} />
-          Profile
-        </button>
-
-        <button
-          onClick={handleLogout}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "10px 12px",
-            background: "none",
-            border: "none",
-            color: MUTED,
-            fontSize: 14,
-            fontFamily: "Inter, sans-serif",
-            cursor: "pointer",
-            textAlign: "left",
-          }}
-        >
-          <LogOut size={17} />
-          Log out
-        </button>
-      </div>
+        onLogout={handleLogout}
+      />
 
       {/* Main content */}
-      <div style={{ flex: 1, padding: "44px 48px", maxWidth: 820 }}>
+      <div style={{ flex: 1, width: "100%", boxSizing: "border-box", padding: "40px 48px", maxWidth: 920, margin: "0 auto" }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
         ) : (

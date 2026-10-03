@@ -49,6 +49,7 @@ export default function App() {
     return (
       <Profile
         onNavigateDashboard={() => setView("dashboard")}
+        onNavigate={setView}
         onLogout={() => setView("home")}
       />
     );
@@ -58,6 +59,7 @@ export default function App() {
     return (
       <Learn
         onBack={() => setView("dashboard")}
+        onNavigate={setView}
         onLogout={() => setView("home")}
       />
     );
@@ -69,6 +71,7 @@ export default function App() {
         onLogout={() => setView("home")}
         onNavigateProfile={() => setView("profile")}
         onNavigateLearn={() => setView("learn")}
+        onNavigate={setView}
       />
     );
   }

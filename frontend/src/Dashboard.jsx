@@ -1,11 +1,8 @@
 import { useState, useEffect } from "react";
 import { ScanEye, Languages, ListChecks, TrendingUp, LayoutGrid, MessageSquare, X } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-import Logo from "./Logo";
-import LogoutIcon from "@/components/ui/logout-icon";
-import LayoutDashboardIcon from "@/components/ui/layout-dashboard-icon";
+import AppNav from "./AppNav";
 import BookIcon from "@/components/ui/book-icon";
-import UserIcon from "@/components/ui/user-icon";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -16,15 +13,6 @@ const MUTED = "#8D8AB3";
 const CARD_BORDER = "#E4E1F5";
 
 const API_BASE = "http://localhost:5000/api";
-
-const NAV_ITEMS = [
-  { key: "dashboard", icon: LayoutDashboardIcon, label: "Dashboard" },
-  { key: "learn", icon: BookIcon, label: "Learn" },
-  { key: "recognition", icon: ScanEye, label: "Recognition" },
-  { key: "translation", icon: Languages, label: "Translation" },
-  { key: "quiz", icon: ListChecks, label: "Quiz" },
-  { key: "progress", icon: TrendingUp, label: "Progress" },
-];
 
 const MODULES = [
   { key: "learn", icon: BookIcon, title: "Learn", body: "Structured lessons that build your sign vocabulary." },
@@ -47,11 +35,10 @@ const PROGRESS_DATA = [
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
-export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn }) {
+export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn, onNavigate }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [active, setActive] = useState("dashboard");
   const [hoveredModule, setHoveredModule] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [progressStats, setProgressStats] = useState({ signs_learned: 0, total_signs: 0 });
@@ -91,150 +78,29 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
     if (onLogout) onLogout();
   };
 
-  const handleNavClick = (key) => {
-    setActive(key);
-    if (key === "learn" && onNavigateLearn) {
-      onNavigateLearn();
-    }
+  const navigate = (key) => {
+    if (onNavigate) return onNavigate(key);
+    if (key === "learn" && onNavigateLearn) onNavigateLearn();
+    if (key === "profile" && onNavigateProfile) onNavigateProfile();
   };
 
   return (
-    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", flexDirection: "column", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      {/* Sidebar */}
-      <div
-        style={{
-          width: 240,
-          flexShrink: 0,
-          minHeight: "100vh",
-          background: `linear-gradient(180deg, ${INK} 0%, ${INK_2} 100%)`,
-          display: "flex",
-          flexDirection: "column",
-          padding: "28px 18px",
-          boxSizing: "border-box",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, padding: "0 10px", marginBottom: 36 }}>
-          <Logo size={26} />
-          SignVoice
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = active === item.key;
-            return (
-              <button
-                key={item.key}
-                onClick={() => handleNavClick(item.key)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: "none",
-                  background: isActive ? "rgba(124,111,240,0.25)" : "transparent",
-                  color: isActive ? PAPER : MUTED,
-                  fontSize: 14,
-                  fontFamily: "Inter, sans-serif",
-                  fontWeight: isActive ? 600 : 400,
-                  cursor: "pointer",
-                  textAlign: "left",
-                  transition: "background 0.15s, color 0.15s",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = "rgba(124,111,240,0.12)";
-                    e.currentTarget.style.color = PAPER;
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = MUTED;
-                  }
-                }}
-              >
-                <Icon size={17} />
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          onClick={onNavigateProfile}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "10px 12px",
-            borderRadius: 10,
-            border: "none",
-            background: "transparent",
-            color: MUTED,
-            fontSize: 14,
-            fontFamily: "Inter, sans-serif",
-            cursor: "pointer",
-            textAlign: "left",
-            marginBottom: 4,
-          }}
-        >
-          <UserIcon size={17} />
-          {user?.name?.split(" ")[0] || "Profile"}
-        </button>
-
-        <button
-          onClick={() => setFeedbackOpen(true)}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "10px 12px",
-            borderRadius: 10,
-            border: "none",
-            background: "transparent",
-            color: MUTED,
-            fontSize: 14,
-            fontFamily: "Inter, sans-serif",
-            cursor: "pointer",
-            textAlign: "left",
-            marginBottom: 4,
-          }}
-        >
-          <MessageSquare size={17} />
-          Send feedback
-        </button>
-
-        <button
-          onClick={handleLogout}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "10px 12px",
-            background: "none",
-            border: "none",
-            color: MUTED,
-            fontSize: 14,
-            fontFamily: "Inter, sans-serif",
-            cursor: "pointer",
-            textAlign: "left",
-          }}
-        >
-          <LogoutIcon size={17} color={MUTED} />
-          Log out
-        </button>
-      </div>
+      <AppNav
+        current="dashboard"
+        onNavigate={navigate}
+        onLogout={handleLogout}
+        onFeedback={() => setFeedbackOpen(true)}
+      />
 
       {/* Main content */}
-      <div style={{ flex: 1, padding: "44px 48px", maxWidth: 900 }}>
+      <div style={{ width: "100%", maxWidth: 1000, margin: "0 auto", padding: "40px 32px", boxSizing: "border-box" }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading your dashboard...</p>
         ) : error ? (
@@ -346,7 +212,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
 
         {/* Module list — horizontal rows instead of a grid */}
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
-          Features
+          Modules
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {MODULES.map((mod) => {

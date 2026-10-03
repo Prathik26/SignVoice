@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { BookOpen, ArrowLeft, LogOut } from "lucide-react";
-import Logo from "./Logo";
+import { BookOpen, ArrowLeft } from "lucide-react";
+import AppNav from "./AppNav";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -12,7 +12,7 @@ const API_BASE = "http://localhost:5000/api";
 // Turns a stored GridFS id into a loadable image URL.
 const imageSrc = (id) => (id ? `${API_BASE}/images/${id}` : "");
 
-export default function Learn({ onBack, onLogout }) {
+export default function Learn({ onBack, onLogout, onNavigate }) {
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -72,28 +72,25 @@ export default function Learn({ onBack, onLogout }) {
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 40px", borderBottom: `1px solid ${CARD_BORDER}`, background: "#FFFFFF" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 20, color: INK }}>
-          <Logo size={30} badge />
-          SignVoice
-        </div>
-        <button
-          onClick={onLogout}
-          style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", color: MUTED, fontSize: 14 }}
-        >
-          <LogOut size={16} />
-          Log out
-        </button>
-      </div>
+      <AppNav
+        current="learn"
+        onNavigate={(key) => {
+          if (onNavigate) onNavigate(key);
+          else if (key === "dashboard" && onBack) onBack();
+        }}
+        onLogout={onLogout}
+      />
 
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "36px 24px" }}>
-        <button
-          onClick={selected ? () => setSelected(null) : onBack}
-          style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: MUTED, fontSize: 13, cursor: "pointer", marginBottom: 20, padding: 0 }}
-        >
-          <ArrowLeft size={15} />
-          {selected ? "Back to lessons" : "Back to dashboard"}
-        </button>
+        {selected && (
+          <button
+            onClick={() => setSelected(null)}
+            style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: MUTED, fontSize: 13, cursor: "pointer", marginBottom: 20, padding: 0 }}
+          >
+            <ArrowLeft size={15} />
+            Back to lessons
+          </button>
+        )}
 
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
