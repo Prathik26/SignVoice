@@ -127,6 +127,12 @@ export default function Learn({ onBack, onLogout }) {
                     onClick={() => setSelected(lesson)}
                     style={{
                       textAlign: "left",
+                      // a <button> centers its content vertically by default, which leaves a white band
+                      // above the cover when the grid row is taller than this card. Pin content to the top.
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-start",
+                      alignItems: "stretch",
                       background: "#FFFFFF",
                       border: `1px solid ${CARD_BORDER}`,
                       borderRadius: 14,
@@ -417,14 +423,14 @@ function LessonCover({ lesson }) {
   const sample = items.slice(0, 3);
 
   if (lesson.image_id) {
-    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: COVER_H, objectFit: "cover", display: "block" }} />;
+    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: COVER_H, flexShrink: 0, objectFit: "cover", display: "block" }} />;
   }
 
   if (sample.length > 0) {
     const tilt = sample.length === 1 ? [0] : sample.length === 2 ? [-8, 8] : [-12, -2, 10];
     const top = [34, 26, 36];
     return (
-      <div style={{ position: "relative", width: "100%", height: COVER_H, background: "#EDEAFB", overflow: "hidden" }}>
+      <div style={{ position: "relative", width: "100%", height: COVER_H, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
         {sample.map((it, i) => (
           <div
             key={it.id || i}
@@ -473,7 +479,7 @@ function LessonCover({ lesson }) {
     boxShadow: "0 6px 14px rgba(30,27,75,0.12)",
   };
   return (
-    <div style={{ position: "relative", width: "100%", height: COVER_H, background: "#EDEAFB", overflow: "hidden" }}>
+    <div style={{ position: "relative", width: "100%", height: COVER_H, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
       <div style={{ ...cardBase, transform: "translateX(-26px) rotate(-12deg)", zIndex: 0 }} />
       <div style={{ ...cardBase, transform: "translateX(26px) rotate(10deg)", zIndex: 0 }} />
       <div
