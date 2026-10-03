@@ -32,6 +32,19 @@ export default function Learn({ onBack, onLogout }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const toggleLesson = (lessonId, learned) => {
+    // for lessons with no signs inside: the whole lesson is the thing you learn
+    setProgress((prev) => ({ ...prev, [lessonId]: { completed_items: [], completed: learned } }));
+    fetch(`${API_BASE}/progress/lessons/${lessonId}`, {
+      method: "PUT",
+      headers: { ...authHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ learned }),
+    })
+      .then((r) => r.json())
+      .then((p) => p.progress && setProgress(p.progress))
+      .catch(() => {});
+  };
+
   const toggleItem = (lessonId, itemId, learned) => {
     // update the screen immediately, then sync with the server's answer
     setProgress((prev) => {
@@ -89,6 +102,8 @@ export default function Learn({ onBack, onLogout }) {
             lesson={selected}
             done={(progress[selected.id] || {}).completed_items || []}
             onToggle={(itemId, learned) => toggleItem(selected.id, itemId, learned)}
+            lessonDone={!!(progress[selected.id] || {}).completed}
+            onToggleLesson={(learned) => toggleLesson(selected.id, learned)}
           />
         ) : (
           <>
@@ -137,6 +152,9 @@ export default function Learn({ onBack, onLogout }) {
                         {lesson.title}
                       </div>
                       <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.4 }}>{lesson.description}</div>
+                      {(lesson.items || []).length === 0 && (progress[lesson.id] || {}).completed && (
+                        <div style={{ marginTop: 10, fontSize: 12, fontWeight: 600, color: "#1E7A45" }}>✓ Learned</div>
+                      )}
                       {(lesson.items || []).length > 0 && (() => {
                         const total = lesson.items.length;
                         const n = Math.min(((progress[lesson.id] || {}).completed_items || []).length, total);
@@ -161,7 +179,7 @@ export default function Learn({ onBack, onLogout }) {
   );
 }
 
-function LessonDetail({ lesson, done = [], onToggle }) {
+function LessonDetail({ lesson, done = [], onToggle, lessonDone = false, onToggleLesson }) {
   const items = lesson.items || [];
   const [started, setStarted] = useState(items.length === 0); // no items = nothing to "start", just show content
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -223,6 +241,22 @@ function LessonDetail({ lesson, done = [], onToggle }) {
                 }}
               >
                 Start
+              </button>
+            )}
+
+            {items.length === 0 && onToggleLesson && (
+              <button
+                onClick={() => onToggleLesson(!lessonDone)}
+                style={{
+                  display: "block", margin: "0 auto", padding: "12px 28px", borderRadius: 10, cursor: "pointer",
+                  fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15,
+                  background: lessonDone ? "#E6F6EC" : INK,
+                  color: lessonDone ? "#1E7A45" : PAPER,
+                  border: lessonDone ? "1px solid #BFE5CC" : "1px solid transparent",
+                  transition: "all 0.15s",
+                }}
+              >
+                {lessonDone ? "✓ Learned" : "Mark as learned"}
               </button>
             )}
           </>
