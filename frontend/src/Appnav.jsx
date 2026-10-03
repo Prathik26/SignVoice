@@ -1,35 +1,36 @@
 import { useState, useEffect } from "react";
-import { MessageSquare, LogOut, User, Menu, X } from "lucide-react";
+import { ScanEye, Languages, ListChecks, TrendingUp, MessageSquare } from "lucide-react";
 import Logo from "./Logo";
+import LogoutIcon from "@/components/ui/logout-icon";
+import LayoutDashboardIcon from "@/components/ui/layout-dashboard-icon";
+import BookIcon from "@/components/ui/book-icon";
+import UserIcon from "@/components/ui/user-icon";
 
 const INK = "#1E1B4B";
+const INK_2 = "#322C6D";
 const PAPER = "#F6F4FC";
-const SIGNAL = "#7C6FF0";
 const MUTED = "#8D8AB3";
-const LAV = "#EDEAFB";
-const CARD_BORDER = "#E4E1F5";
 const API_BASE = "http://localhost:5000/api";
 
-// enabled: false = module not built yet (shown dimmed, not clickable)
-const TABS = [
-  { key: "dashboard", label: "Dashboard", enabled: true },
-  { key: "learn", label: "Learn", enabled: true },
-  { key: "recognition", label: "Recognition", enabled: false },
-  { key: "translation", label: "Translation", enabled: false },
-  { key: "quiz", label: "Quiz", enabled: false },
-  { key: "progress", label: "Progress", enabled: false },
+// enabled: false = module not built yet (nothing happens on click)
+const NAV_ITEMS = [
+  { key: "dashboard", icon: LayoutDashboardIcon, label: "Dashboard", enabled: true },
+  { key: "learn", icon: BookIcon, label: "Learn", enabled: true },
+  { key: "recognition", icon: ScanEye, label: "Recognition", enabled: false },
+  { key: "translation", icon: Languages, label: "Translation", enabled: false },
+  { key: "quiz", icon: ListChecks, label: "Quiz", enabled: false },
+  { key: "progress", icon: TrendingUp, label: "Progress", enabled: false },
 ];
 
 /**
- * Shared top navigation bar (pill tabs).
+ * Shared left sidebar used by Dashboard, Learn and Profile.
  * Props:
  *   current     - "dashboard" | "learn" | "profile"
- *   onNavigate  - (key) => void   (App.jsx passes setView)
+ *   onNavigate  - (key) => void
  *   onLogout    - () => void
- *   onFeedback  - optional; shows the feedback button when given
+ *   onFeedback  - optional; shows "Send feedback" when given
  */
-export default function AppNav({ current, onNavigate, onLogout, onFeedback }) {
-  const [open, setOpen] = useState(false);
+export default function AppSidebar({ current, onNavigate, onLogout, onFeedback }) {
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -41,111 +42,120 @@ export default function AppNav({ current, onNavigate, onLogout, onFeedback }) {
       .catch(() => {});
   }, []);
 
-  const go = (key) => {
-    setOpen(false);
-    if (onNavigate) onNavigate(key);
-  };
-
   const logout = () => {
     localStorage.removeItem("token");
     if (onLogout) onLogout();
   };
 
+  const baseBtn = {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    padding: "10px 12px",
+    borderRadius: 10,
+    border: "none",
+    fontSize: 14,
+    fontFamily: "Inter, sans-serif",
+    cursor: "pointer",
+    textAlign: "left",
+    transition: "background 0.15s, color 0.15s",
+  };
+
+  const hoverOn = (e) => {
+    e.currentTarget.style.background = "rgba(124,111,240,0.12)";
+    e.currentTarget.style.color = PAPER;
+  };
+  const hoverOff = (e) => {
+    e.currentTarget.style.background = "transparent";
+    e.currentTarget.style.color = MUTED;
+  };
+
+  const profileActive = current === "profile";
+
   return (
-    <>
-      <style>{`
-        .an-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 24px;
-          padding: 0 40px; height: 64px; background: #FFFFFF; border-bottom: 1px solid ${CARD_BORDER};
-          box-sizing: border-box; width: 100%; font-family: Inter, sans-serif; }
-        .an-brand { display: flex; align-items: center; gap: 10px; background: none; border: none; padding: 0; cursor: pointer;
-          font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; color: ${INK}; white-space: nowrap; }
-        .an-tabs { display: flex; gap: 2px; background: ${LAV}; border-radius: 999px; padding: 4px; }
-        .an-tab { border: none; background: transparent; color: ${MUTED}; font: 500 13.5px Inter, sans-serif;
-          padding: 7px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-        .an-tab:hover:not(.on):not(.off) { background: rgba(124,111,240,0.14); color: ${INK}; }
-        .an-tab.on { background: ${INK}; color: ${PAPER}; font-weight: 600; }
-        .an-tab.off { opacity: .5; cursor: default; }
-        .an-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-        .an-btn { display: flex; align-items: center; gap: 7px; border: none; background: transparent; color: ${MUTED};
-          font: 500 13.5px Inter, sans-serif; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
-        .an-btn:hover { background: ${LAV}; color: ${INK}; }
-        .an-btn.on { background: ${LAV}; color: ${INK}; font-weight: 600; }
-        .an-burger { display: none; }
-        .an-menu { position: sticky; top: 64px; z-index: 49; background: #FFFFFF; border-bottom: 1px solid ${CARD_BORDER};
-          padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 4px; font-family: Inter, sans-serif; }
-        .an-menu .an-tab { text-align: left; border-radius: 10px; padding: 11px 14px; font-size: 14.5px; }
-        .an-sep { height: 1px; background: ${CARD_BORDER}; margin: 8px 0; }
-        @media (max-width: 1100px) {
-          .an-bar { padding: 0 20px; gap: 12px; }
-          .an-tabs, .an-label { display: none; }
-          .an-burger { display: flex; }
-        }
-      `}</style>
+    <div
+      style={{
+        width: 240,
+        flexShrink: 0,
+        height: "100vh",
+        position: "sticky",
+        top: 0,
+        alignSelf: "flex-start",
+        overflowY: "auto",
+        background: `linear-gradient(180deg, ${INK} 0%, ${INK_2} 100%)`,
+        display: "flex",
+        flexDirection: "column",
+        padding: "28px 18px",
+        boxSizing: "border-box",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 9, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, padding: "0 10px", marginBottom: 36 }}>
+        <Logo size={26} />
+        SignVoice
+      </div>
 
-      <header className="an-bar">
-        <button className="an-brand" onClick={() => go("dashboard")}>
-          <Logo size={34} badge />
-          SignVoice
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = current === item.key;
+          return (
+            <button
+              key={item.key}
+              onClick={() => item.enabled && onNavigate && onNavigate(item.key)}
+              style={{
+                ...baseBtn,
+                background: isActive ? "rgba(124,111,240,0.25)" : "transparent",
+                color: isActive ? PAPER : MUTED,
+                fontWeight: isActive ? 600 : 400,
+              }}
+              onMouseEnter={(e) => { if (!isActive) hoverOn(e); }}
+              onMouseLeave={(e) => { if (!isActive) hoverOff(e); }}
+            >
+              <Icon size={17} />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        onClick={() => onNavigate && onNavigate("profile")}
+        style={{
+          ...baseBtn,
+          gap: 10,
+          marginBottom: 4,
+          background: profileActive ? "rgba(124,111,240,0.25)" : "transparent",
+          color: profileActive ? PAPER : MUTED,
+          fontWeight: profileActive ? 600 : 400,
+        }}
+        onMouseEnter={(e) => { if (!profileActive) hoverOn(e); }}
+        onMouseLeave={(e) => { if (!profileActive) hoverOff(e); }}
+      >
+        <UserIcon size={17} />
+        {name || "Profile"}
+      </button>
+
+      {onFeedback && (
+        <button
+          onClick={onFeedback}
+          style={{ ...baseBtn, gap: 10, marginBottom: 4, background: "transparent", color: MUTED }}
+          onMouseEnter={hoverOn}
+          onMouseLeave={hoverOff}
+        >
+          <MessageSquare size={17} />
+          Send feedback
         </button>
-
-        <nav className="an-tabs" aria-label="Main">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              className={`an-tab${current === t.key ? " on" : ""}${t.enabled ? "" : " off"}`}
-              onClick={() => t.enabled && go(t.key)}
-              title={t.enabled ? undefined : "Coming soon"}
-              aria-disabled={!t.enabled}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="an-right">
-          {onFeedback && (
-            <button className="an-btn" onClick={onFeedback} title="Send feedback">
-              <MessageSquare size={17} />
-              <span className="an-label">Feedback</span>
-            </button>
-          )}
-          <button className={`an-btn${current === "profile" ? " on" : ""}`} onClick={() => go("profile")}>
-            <User size={17} />
-            <span className="an-label">{name || "Profile"}</span>
-          </button>
-          <button className="an-btn" onClick={logout}>
-            <LogOut size={17} />
-            <span className="an-label">Log out</span>
-          </button>
-          <button className="an-btn an-burger" onClick={() => setOpen(!open)} aria-label="Menu">
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </header>
-
-      {open && (
-        <div className="an-menu">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              className={`an-tab${current === t.key ? " on" : ""}${t.enabled ? "" : " off"}`}
-              onClick={() => t.enabled && go(t.key)}
-            >
-              {t.label}{t.enabled ? "" : " (soon)"}
-            </button>
-          ))}
-          <div className="an-sep" />
-          <button className={`an-tab${current === "profile" ? " on" : ""}`} onClick={() => go("profile")}>
-            Profile
-          </button>
-          {onFeedback && (
-            <button className="an-tab" onClick={() => { setOpen(false); onFeedback(); }}>
-              Send feedback
-            </button>
-          )}
-          <button className="an-tab" onClick={logout}>Log out</button>
-        </div>
       )}
-    </>
+
+      <button
+        onClick={logout}
+        style={{ ...baseBtn, background: "none", color: MUTED }}
+        onMouseEnter={hoverOn}
+        onMouseLeave={hoverOff}
+      >
+        <LogoutIcon size={17} color={MUTED} />
+        Log out
+      </button>
+    </div>
   );
 }
