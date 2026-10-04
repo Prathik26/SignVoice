@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { BookOpen, ArrowLeft } from "lucide-react";
-import AppNav from "./AppNav";
+import AppSidebar from "./AppSidebar";
 
 const INK = "#1E1B4B";
 const INK_2 = "#322C6D";
@@ -65,23 +65,23 @@ export default function Learn({ onBack, onLogout, onNavigate }) {
   };
 
   return (
-    <div style={{ minHeight: "100vh", width: "100vw", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      <AppNav
+      <AppSidebar
         current="learn"
         onNavigate={(key) => {
-          if (onNavigate) onNavigate(key);
-          else if (key === "dashboard" && onBack) onBack();
+          if (key === "dashboard" && onBack) onBack();
+          else if (key !== "learn" && onNavigate) onNavigate(key);
         }}
         onLogout={onLogout}
       />
 
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "36px 24px" }}>
+      <div style={{ flex: 1, minWidth: 0, maxWidth: 900, margin: "0 auto", padding: "36px 24px" }}>
         {selected && (
           <button
             onClick={() => setSelected(null)}
