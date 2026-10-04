@@ -118,7 +118,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
       />
 
       {/* Main content */}
-      <div style={{ flex: 1, padding: "44px 48px", maxWidth: 900 }}>
+      <div style={{ flex: 1, minWidth: 0, padding: "44px 48px", maxWidth: 900, margin: "0 auto" }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading your dashboard...</p>
         ) : error ? (

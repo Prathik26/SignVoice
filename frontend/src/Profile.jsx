@@ -4,7 +4,7 @@ import {
   User as UserIcon, Flame, Award, Sparkles, ChevronDown,
 } from "lucide-react";
 import Logo from "./Logo";
-import AppNav from "./AppNav";
+import AppSidebar from "./AppSidebar";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 const INK = "#1E1B4B";
@@ -160,24 +160,24 @@ export default function Profile({ onNavigateDashboard, onLogout, onNavigate }) {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", flexDirection: "column", background: PAPER, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", width: "100vw", display: "flex", background: PAPER, fontFamily: "Inter, sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
 
-      <AppNav
+      <AppSidebar
         current="profile"
         onNavigate={(key) => {
           if (key === "dashboard" && onNavigateDashboard) onNavigateDashboard();
-          else if (onNavigate) onNavigate(key);
+          else if (key !== "profile" && onNavigate) onNavigate(key);
         }}
         onLogout={handleLogout}
       />
 
       {/* Main content */}
-      <div style={{ flex: 1, width: "100%", boxSizing: "border-box", padding: "40px 48px", maxWidth: 920, margin: "0 auto" }}>
+      <div style={{ flex: 1, minWidth: 0, padding: "44px 48px", maxWidth: 820, margin: "0 auto" }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
         ) : (
