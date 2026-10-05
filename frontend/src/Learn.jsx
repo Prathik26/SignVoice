@@ -81,22 +81,14 @@ export default function Learn({ onBack, onLogout, onNavigate }) {
         onLogout={onLogout}
       />
 
-      <div style={{ flex: 1, minWidth: 0, maxWidth: 900, margin: "0 auto", padding: "36px 24px" }}>
-        {selected && (
-          <button
-            onClick={() => setSelected(null)}
-            style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: MUTED, fontSize: 13, cursor: "pointer", marginBottom: 20, padding: 0 }}
-          >
-            <ArrowLeft size={15} />
-            Back to lessons
-          </button>
-        )}
+      <div style={{ flex: 1, minWidth: 0, maxWidth: 900, margin: "0 auto", padding: "28px 24px" }}>
 
         {loading ? (
           <p style={{ color: MUTED }}>Loading...</p>
         ) : selected ? (
           <LessonDetail
             lesson={selected}
+            onBack={() => setSelected(null)}
             done={(progress[selected.id] || {}).completed_items || []}
             onToggle={(itemId, learned) => toggleItem(selected.id, itemId, learned)}
             lessonDone={!!(progress[selected.id] || {}).completed}
@@ -182,13 +174,23 @@ export default function Learn({ onBack, onLogout, onNavigate }) {
   );
 }
 
-function LessonDetail({ lesson, done = [], onToggle, lessonDone = false, onToggleLesson }) {
+function LessonDetail({ lesson, onBack, done = [], onToggle, lessonDone = false, onToggleLesson }) {
   const items = lesson.items || [];
   const [started, setStarted] = useState(items.length === 0); // no items = nothing to "start", just show content
   const [currentIndex, setCurrentIndex] = useState(0);
   const current = items[currentIndex];
   const isDone = (it) => !!it && done.includes(it.id);
   const learnedCount = items.filter(isDone).length;
+
+  const backLink = (
+    <button
+      onClick={onBack}
+      style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: MUTED, fontSize: 13, cursor: "pointer", marginBottom: 14, padding: 0 }}
+    >
+      <ArrowLeft size={15} />
+      Back to lessons
+    </button>
+  );
 
   const goPrev = () => setCurrentIndex((i) => Math.max(0, i - 1));
   const goNext = () => setCurrentIndex((i) => Math.min(items.length - 1, i + 1));
@@ -215,7 +217,9 @@ function LessonDetail({ lesson, done = [], onToggle, lessonDone = false, onToggl
     };
 
     return (
-      <div style={{ maxWidth: 430, margin: "0 auto", background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.08)", textAlign: "center" }}>
+      <div style={{ maxWidth: 520, margin: "0 auto" }}>
+      {backLink}
+      <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.08)", textAlign: "center" }}>
         <LessonCover lesson={lesson} />
         <div style={{ padding: "20px 24px 26px" }}>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 21, fontWeight: 700, color: INK, margin: "0 0 6px" }}>
@@ -290,10 +294,13 @@ function LessonDetail({ lesson, done = [], onToggle, lessonDone = false, onToggl
           )}
         </div>
       </div>
+      </div>
     );
   }
 
   return (
+    <>
+    {backLink}
     <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.06)" }}>
       <div style={{ padding: "28px 32px" }}>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: INK, margin: "0 0 8px", textAlign: "center" }}>
@@ -444,6 +451,7 @@ function LessonDetail({ lesson, done = [], onToggle, lessonDone = false, onToggl
         )}
       </div>
     </div>
+    </>
   );
 }
 
