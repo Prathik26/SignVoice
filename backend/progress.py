@@ -19,17 +19,23 @@ def _summary(user_oid):
         lid: {str(i["_id"]) for i in l.get("items", []) if i.get("_id")}
         for lid, l in lessons.items()
     }
-    total_signs = sum(len(ids) for ids in item_ids.values())
+    # A lesson with no signs inside (e.g. the word lessons) counts as one unit that is learned as a whole
+    total_signs = sum(max(len(ids), 1) for ids in item_ids.values())
 
     progress, signs_learned, lessons_completed = {}, 0, 0
     for doc in db.progress.find({"user_id": user_oid}):
         lid = str(doc["lesson_id"])
         if lid not in item_ids:
             continue  # lesson was deleted
-        done = [str(i) for i in doc.get("completed_items", []) if str(i) in item_ids[lid]]
-        completed = bool(item_ids[lid]) and len(done) == len(item_ids[lid])
+        if item_ids[lid]:
+            done = [str(i) for i in doc.get("completed_items", []) if str(i) in item_ids[lid]]
+            completed = len(done) == len(item_ids[lid])
+            signs_learned += len(done)
+        else:
+            done = []
+            completed = bool(doc.get("completed"))
+            signs_learned += 1 if completed else 0
         progress[lid] = {"completed_items": done, "completed": completed}
-        signs_learned += len(done)
         lessons_completed += 1 if completed else 0
 
     return {
@@ -99,4 +105,36 @@ def set_item_learned(lesson_id, item_id):
         {"$set": {"completed": completed, "completed_at": now if completed else None}},
     )
 
+    return jsonify(_summary(uid)), 200
+
+
+@progress_bp.put("/lessons/<lesson_id>")
+@jwt_required()
+def set_lesson_learned(lesson_id):
+    """Body: {"learned": true|false}. For lessons that have no signs inside
+    (word lessons): mark the whole lesson as learned or not."""
+    uid = _user_oid()
+    if not uid:
+        return jsonify({"error": "Invalid token"}), 401
+    try:
+        lesson_oid = ObjectId(lesson_id)
+    except InvalidId:
+        return jsonify({"error": "Invalid id"}), 400
+
+    lesson = db.lessons.find_one({"_id": lesson_oid}, {"items": 1})
+    if not lesson:
+        return jsonify({"error": "Lesson not found"}), 404
+    if lesson.get("items"):
+        return jsonify({"error": "This lesson has signs. Mark each sign instead."}), 400
+
+    learned = bool((request.get_json(silent=True) or {}).get("learned", True))
+    now = datetime.utcnow()
+    db.progress.update_one(
+        {"user_id": uid, "lesson_id": lesson_oid},
+        {
+            "$set": {"completed": learned, "completed_at": now if learned else None, "updated_at": now},
+            "$setOnInsert": {"created_at": now, "completed_items": []},
+        },
+        upsert=True,
+    )
     return jsonify(_summary(uid)), 200
