@@ -217,83 +217,70 @@ function LessonDetail({ lesson, onBack, done = [], onToggle, lessonDone = false,
     };
 
     return (
-      <div style={{ maxWidth: 520, margin: "0 auto" }}>
-      {backLink}
-      <div style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.08)", textAlign: "center" }}>
-        <LessonCover lesson={lesson} />
-        <div style={{ padding: "20px 24px 26px" }}>
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 21, fontWeight: 700, color: INK, margin: "0 0 6px" }}>
-            {lesson.title}
-          </h1>
-          {lesson.description && (
-            <p style={{ color: MUTED, fontSize: 14, lineHeight: 1.5, margin: "0 0 16px" }}>{lesson.description}</p>
-          )}
+      <div style={{ maxWidth: 680, margin: "0 auto" }}>
+        {backLink}
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "stretch", background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: "0 8px 24px rgba(30,27,75,0.08)" }}>
+          {/* Cover on the left */}
+          <div style={{ flex: "0 0 260px", maxWidth: "100%", minHeight: 220, background: "#EDEAFB", overflow: "hidden" }}>
+            <LessonCover lesson={lesson} height={220} />
+          </div>
 
-          {lesson.content && (
-            <div style={{ textAlign: "left", fontSize: 14.5, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap", margin: "0 0 18px" }}>
-              {lesson.content}
-            </div>
-          )}
+          {/* Details on the right */}
+          <div style={{ flex: "1 1 260px", padding: "26px 28px", display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "left", boxSizing: "border-box" }}>
+            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 21, fontWeight: 700, color: INK, margin: "0 0 6px" }}>
+              {lesson.title}
+            </h1>
+            {lesson.description && (
+              <p style={{ color: MUTED, fontSize: 14, lineHeight: 1.5, margin: "0 0 14px" }}>{lesson.description}</p>
+            )}
 
-          {items.length > 0 && (
-            <>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 16 }}>
-                {items.map((it, i) => {
-                  const learned = isDone(it);
-                  return (
-                    <span
-                      key={it.id || i}
-                      style={{
-                        minWidth: 30, height: 30, padding: "0 8px", boxSizing: "border-box", borderRadius: 9,
-                        display: "inline-flex", alignItems: "center", justifyContent: "center",
-                        border: `1px solid ${learned ? "#BFE5CC" : CARD_BORDER}`,
-                        background: learned ? "#E6F6EC" : "#FFFFFF",
-                        color: learned ? "#1E7A45" : MUTED,
-                        fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 13,
-                      }}
-                    >
-                      {it.label}
-                    </span>
-                  );
-                })}
+            {lesson.content && (
+              <div style={{ fontSize: 14.5, color: INK, lineHeight: 1.7, whiteSpace: "pre-wrap", margin: "0 0 16px" }}>
+                {lesson.content}
               </div>
+            )}
 
-              <div style={{ height: 5, borderRadius: 3, background: "#EAE7F7", overflow: "hidden" }}>
-                <div style={{ width: `${pct}%`, height: "100%", background: SIGNAL, transition: "width 0.3s" }} />
+            {items.length > 0 && (
+              <>
+                <div style={{ height: 5, borderRadius: 3, background: "#EAE7F7", overflow: "hidden" }}>
+                  <div style={{ width: `${pct}%`, height: "100%", background: SIGNAL, transition: "width 0.3s" }} />
+                </div>
+                <div style={{ fontSize: 12.5, color: MUTED, margin: "7px 0 18px" }}>
+                  {learnedCount} of {items.length} signs learned
+                </div>
+                <div>
+                  <button
+                    onClick={begin}
+                    style={{
+                      background: INK, color: PAPER, border: "none", borderRadius: 10, padding: "10px 28px",
+                      fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, cursor: "pointer",
+                    }}
+                  >
+                    {allLearned ? "Review" : learnedCount > 0 ? "Continue" : "Start"}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {items.length === 0 && onToggleLesson && (
+              <div>
+                <button
+                  onClick={() => onToggleLesson(!lessonDone)}
+                  style={{
+                    padding: "10px 26px", borderRadius: 10, cursor: "pointer", marginTop: 4,
+                    fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15,
+                    background: lessonDone ? "#E6F6EC" : INK,
+                    color: lessonDone ? "#1E7A45" : PAPER,
+                    border: lessonDone ? "1px solid #BFE5CC" : "1px solid transparent",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {lessonDone ? "✓ Learned" : "Mark as learned"}
+                </button>
               </div>
-              <div style={{ fontSize: 12.5, color: MUTED, margin: "7px 0 20px" }}>
-                {learnedCount} of {items.length} signs learned
-              </div>
-
-              <button
-                onClick={begin}
-                style={{
-                  background: INK, color: PAPER, border: "none", borderRadius: 10, padding: "11px 34px",
-                  fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, cursor: "pointer",
-                }}
-              >
-                {allLearned ? "Review" : learnedCount > 0 ? "Continue" : "Start"}
-              </button>
-            </>
-          )}
-
-          {items.length === 0 && onToggleLesson && (
-            <button
-              onClick={() => onToggleLesson(!lessonDone)}
-              style={{
-                padding: "11px 30px", borderRadius: 10, cursor: "pointer", marginTop: 4,
-                fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15,
-                background: lessonDone ? "#E6F6EC" : INK,
-                color: lessonDone ? "#1E7A45" : PAPER,
-                border: lessonDone ? "1px solid #BFE5CC" : "1px solid transparent",
-                transition: "all 0.15s",
-              }}
-            >
-              {lessonDone ? "✓ Learned" : "Mark as learned"}
-            </button>
-          )}
+            )}
+          </div>
         </div>
-      </div>
       </div>
     );
   }
@@ -461,19 +448,20 @@ function LessonDetail({ lesson, onBack, done = [], onToggle, lessonDone = false,
 // 3) otherwise (word lessons with no signs) the word on a front card, with two blank cards behind it
 const COVER_H = 130;
 
-function LessonCover({ lesson }) {
+function LessonCover({ lesson, height = COVER_H }) {
   const items = lesson.items || [];
   const sample = items.slice(0, 3);
 
   if (lesson.image_id) {
-    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height: COVER_H, flexShrink: 0, objectFit: "cover", display: "block" }} />;
+    return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height, flexShrink: 0, objectFit: "cover", display: "block" }} />;
   }
 
   if (sample.length > 0) {
     const tilt = sample.length === 1 ? [0] : sample.length === 2 ? [-8, 8] : [-12, -2, 10];
-    const top = [34, 26, 36];
+    const base = Math.round((height - 76) / 2);
+    const top = [base + 7, base - 1, base + 9];
     return (
-      <div style={{ position: "relative", width: "100%", height: COVER_H, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
+      <div style={{ position: "relative", width: "100%", height, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
         {sample.map((it, i) => (
           <div
             key={it.id || i}
@@ -511,7 +499,7 @@ function LessonCover({ lesson }) {
   const wordSize = word.length <= 6 ? 26 : word.length <= 10 ? 22 : 17;
   const cardBase = {
     position: "absolute",
-    top: 27,
+    top: Math.round((height - 76) / 2),
     left: "calc(50% - 56px)",
     width: 112,
     height: 76,
@@ -522,13 +510,13 @@ function LessonCover({ lesson }) {
     boxShadow: "0 6px 14px rgba(30,27,75,0.12)",
   };
   return (
-    <div style={{ position: "relative", width: "100%", height: COVER_H, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
+    <div style={{ position: "relative", width: "100%", height, flexShrink: 0, background: "#EDEAFB", overflow: "hidden" }}>
       <div style={{ ...cardBase, transform: "translateX(-26px) rotate(-12deg)", zIndex: 0 }} />
       <div style={{ ...cardBase, transform: "translateX(26px) rotate(10deg)", zIndex: 0 }} />
       <div
         style={{
           ...cardBase,
-          top: 24,
+          top: Math.round((height - 76) / 2) - 3,
           transform: "rotate(-2deg)",
           zIndex: 2,
           display: "flex",
