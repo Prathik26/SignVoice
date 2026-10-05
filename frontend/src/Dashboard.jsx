@@ -56,20 +56,11 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
   const [hoveredModule, setHoveredModule] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [progressStats, setProgressStats] = useState({ signs_learned: 0, total_signs: 0 });
-  const [lessons, setLessons] = useState([]);
-  const [lessonProgress, setLessonProgress] = useState({});
 
   // Real numbers from the Learn module instead of the placeholders above
   const statCards = STATS.map((st) =>
     st.label === "Signs learned" ? { ...st, value: String(progressStats.signs_learned) } : st
   );
-  // "Continue learning": first lesson that isn't finished yet
-  const nextLesson = lessons.find((l) => !(lessonProgress[l.id] || {}).completed);
-  const nextTotal = nextLesson ? (nextLesson.items || []).length : 0;
-  const nextDone = nextLesson ? ((lessonProgress[nextLesson.id] || {}).completed_items || []).length : 0;
-  const allDone = lessons.length > 0 && !nextLesson;
-  const pct = progressStats.total_signs > 0 ? Math.round((progressStats.signs_learned / progressStats.total_signs) * 100) : 0;
-  const started = progressStats.signs_learned > 0;
   const progressData = [
     { name: "Learned", value: progressStats.signs_learned },
     { name: "Remaining", value: progressStats.total_signs > 0 ? Math.max(progressStats.total_signs - progressStats.signs_learned, 0) : 1 },
@@ -84,14 +75,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
     }
     fetch(`${API_BASE}/progress`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((d) => {
-        setProgressStats({ signs_learned: d.signs_learned || 0, total_signs: d.total_signs || 0 });
-        setLessonProgress(d.progress || {});
-      })
-      .catch(() => {});
-    fetch(`${API_BASE}/lessons`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((d) => setLessons(d.lessons || []))
+      .then((d) => setProgressStats({ signs_learned: d.signs_learned || 0, total_signs: d.total_signs || 0 }))
       .catch(() => {});
     fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
@@ -121,9 +105,6 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
         html, body, #root { margin: 0; padding: 0; width: 100%; max-width: none; }
         body { display: block !important; place-items: normal !important; }
-        .dash-top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 28px; }
-        .dash-mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-        @media (max-width: 820px) { .dash-top { grid-template-columns: 1fr; } }
       `}</style>
 
       <AppSidebar
@@ -137,7 +118,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
       />
 
       {/* Main content */}
-      <div style={{ flex: 1, minWidth: 0, padding: "44px 48px", maxWidth: 960, margin: "0 auto", textAlign: "left" }}>
+      <div style={{ flex: 1, minWidth: 0, padding: "44px 48px", maxWidth: 900, margin: "0 auto" }}>
         {loading ? (
           <p style={{ color: MUTED }}>Loading your dashboard...</p>
         ) : error ? (
@@ -151,143 +132,168 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
           </>
         )}
 
-        {!loading && !error && (
-          <>
-            {/* Big continue-learning card + stats stacked beside it */}
-            <div className="dash-top">
+        {/* Hero continue-learning card */}
+        <div
+          style={{
+            background: `linear-gradient(120deg, ${INK} 0%, ${INK_2} 100%)`,
+            borderRadius: 18,
+            padding: "28px 30px",
+            marginBottom: 28,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div>
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, marginBottom: 6 }}>
+              Continue learning
+            </div>
+            <div style={{ fontSize: 13, color: MUTED }}>Pick up your next lesson — no progress yet, start when ready.</div>
+          </div>
+          <button
+            onClick={() => onNavigateLearn && onNavigateLearn()}
+            style={{
+              background: SIGNAL,
+              color: PAPER,
+              border: "none",
+              borderRadius: 10,
+              padding: "10px 20px",
+              fontFamily: "'Playfair Display', serif",
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            Start
+          </button>
+        </div>
+
+        {/* Stats + progress pie, side by side */}
+        <div style={{ display: "flex", gap: 16, marginBottom: 32, alignItems: "stretch" }}>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
+            {statCards.map((stat) => (
+              <div key={stat.label} style={{ background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "16px 18px", boxShadow: "0 1px 3px rgba(30,27,75,0.06)" }}>
+                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
+                <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>{stat.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              flex: 1,
+              background: "#FFFFFF",
+              border: `1px solid ${CARD_BORDER}`,
+              borderRadius: 14,
+              padding: "16px 18px",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 1px 3px rgba(30,27,75,0.06)",
+            }}
+          >
+            <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14, color: INK, marginBottom: 4 }}>
+              Signs learned
+            </div>
+            <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>Out of the full sign vocabulary</div>
+            <div style={{ width: 120, height: 120, margin: "0 auto" }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={progressData}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={38}
+                    outerRadius={56}
+                    startAngle={90}
+                    endAngle={-270}
+                  >
+                    {progressData.map((entry, i) => (
+                      <Cell key={entry.name} fill={PROGRESS_COLORS[i]} stroke="none" />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 10 }}>
+              {progressData.map((entry, i) => (
+                <div key={entry.name} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: PROGRESS_COLORS[i], display: "inline-block" }} />
+                  <span style={{ fontSize: 12, color: MUTED }}>{entry.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+
+        {/* Modules as cards — Learn is open, the rest are dimmed until they're built */}
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
+          Modules
+        </h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
+          {MODULES.map((mod) => {
+            const Icon = mod.icon;
+            const live = mod.key === "learn";
+            const isHovered = live && hoveredModule === mod.key;
+            return (
               <div
+                key={mod.key}
+                role={live ? "button" : undefined}
+                tabIndex={live ? 0 : undefined}
+                onClick={() => live && onNavigateLearn && onNavigateLearn()}
+                onKeyDown={(e) => { if (live && e.key === "Enter" && onNavigateLearn) onNavigateLearn(); }}
+                onMouseEnter={() => live && setHoveredModule(mod.key)}
+                onMouseLeave={() => setHoveredModule(null)}
+                title={live ? undefined : "Coming soon"}
                 style={{
-                  background: `linear-gradient(120deg, ${INK} 0%, ${INK_2} 100%)`,
-                  borderRadius: 18,
-                  padding: "28px 30px",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "center",
-                  minHeight: 220,
+                  textAlign: "left",
+                  background: "#FFFFFF",
+                  border: `1px solid ${isHovered ? SIGNAL : CARD_BORDER}`,
+                  borderRadius: 14,
+                  padding: 18,
+                  minHeight: 150,
+                  boxSizing: "border-box",
+                  cursor: live ? "pointer" : "default",
+                  opacity: live ? 1 : 0.6,
+                  transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
+                  boxShadow: isHovered ? "0 10px 22px rgba(30,27,75,0.14)" : "0 1px 3px rgba(30,27,75,0.06)",
+                  transform: isHovered ? "translateY(-3px)" : "translateY(0)",
                 }}
               >
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 20, color: PAPER, marginBottom: 8 }}>
-                  {allDone ? "You're all caught up" : "Continue learning"}
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 10,
+                    marginBottom: 14,
+                    flexShrink: 0,
+                    background: isHovered ? SIGNAL : "#26215C",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition: "background 0.15s",
+                  }}
+                >
+                  <Icon size={18} color={PAPER} />
                 </div>
-                <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.5 }}>
-                  {lessons.length === 0
-                    ? "No lessons are available yet. Check back soon."
-                    : allDone
-                    ? "You've finished every lesson. Great work!"
-                    : (
-                      <>
-                        Next up: <span style={{ color: PAPER, fontWeight: 600 }}>{nextLesson.title}</span>
-                        {nextTotal > 0 ? ` — ${nextDone} of ${nextTotal} signs learned` : ""}
-                      </>
-                    )}
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+                  <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15, color: INK }}>{mod.title}</span>
+                  {!live && (
+                    <span style={{ fontSize: 10.5, fontWeight: 600, color: SIGNAL, background: "#EDEAFB", borderRadius: 999, padding: "2px 8px" }}>Soon</span>
+                  )}
                 </div>
-
-                {progressStats.total_signs > 0 && (
-                  <div style={{ marginTop: 22 }}>
-                    <div style={{ height: 7, borderRadius: 4, background: "rgba(255,255,255,0.14)", overflow: "hidden" }}>
-                      <div style={{ width: `${pct}%`, height: "100%", background: SIGNAL, borderRadius: 4, transition: "width 0.4s" }} />
-                    </div>
-                    <div style={{ fontSize: 12, color: MUTED, marginTop: 7 }}>
-                      {progressStats.signs_learned} of {progressStats.total_signs} signs learned ({pct}%)
-                    </div>
-                  </div>
-                )}
-
-                {lessons.length > 0 && !allDone && (
-                  <button
-                    onClick={() => onNavigateLearn && onNavigateLearn()}
-                    style={{
-                      alignSelf: "flex-start",
-                      marginTop: 22,
-                      background: SIGNAL,
-                      color: PAPER,
-                      border: "none",
-                      borderRadius: 10,
-                      padding: "10px 22px",
-                      fontFamily: "'Playfair Display', serif",
-                      fontWeight: 600,
-                      fontSize: 14,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {started ? "Continue" : "Start"}
-                  </button>
+                <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.5 }}>{mod.body}</div>
+                {live && (
+                  <div style={{ marginTop: "auto", paddingTop: 12, fontSize: 12.5, fontWeight: 600, color: SIGNAL }}>Open →</div>
                 )}
               </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {statCards.map((stat) => (
-                  <div
-                    key={stat.label}
-                    style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", background: "#FFFFFF", border: `1px solid ${CARD_BORDER}`, borderRadius: 14, padding: "14px 18px", boxShadow: "0 1px 3px rgba(30,27,75,0.06)" }}
-                  >
-                    <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: INK }}>{stat.value}</div>
-                    <div style={{ fontSize: 12.5, color: MUTED, marginTop: 3 }}>{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Modules as cards */}
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, margin: "0 0 14px" }}>
-              Modules
-            </h2>
-            <div className="dash-mods">
-              {MODULES.map((mod) => {
-                const Icon = mod.icon;
-                const live = mod.key === "learn";
-                const isHovered = live && hoveredModule === mod.key;
-                return (
-                  <div
-                    key={mod.key}
-                    role={live ? "button" : undefined}
-                    tabIndex={live ? 0 : undefined}
-                    onClick={() => live && onNavigateLearn && onNavigateLearn()}
-                    onKeyDown={(e) => { if (live && e.key === "Enter" && onNavigateLearn) onNavigateLearn(); }}
-                    onMouseEnter={() => live && setHoveredModule(mod.key)}
-                    onMouseLeave={() => setHoveredModule(null)}
-                    title={live ? undefined : "Coming soon"}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      background: "#FFFFFF",
-                      border: `1px solid ${isHovered ? SIGNAL : CARD_BORDER}`,
-                      borderRadius: 14,
-                      padding: 16,
-                      minHeight: 150,
-                      boxSizing: "border-box",
-                      cursor: live ? "pointer" : "default",
-                      opacity: live ? 1 : 0.6,
-                      transition: "border-color 0.15s, box-shadow 0.15s, transform 0.15s",
-                      boxShadow: isHovered ? "0 10px 22px rgba(30,27,75,0.14)" : "0 1px 3px rgba(30,27,75,0.06)",
-                      transform: isHovered ? "translateY(-3px)" : "translateY(0)",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 36, height: 36, borderRadius: 10, marginBottom: 12, flexShrink: 0,
-                        background: isHovered ? SIGNAL : PAPER,
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        transition: "background 0.15s",
-                      }}
-                    >
-                      <Icon size={17} color={isHovered ? PAPER : SIGNAL} />
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                      <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 14.5, color: INK }}>{mod.title}</span>
-                      {!live && (
-                        <span style={{ fontSize: 10.5, fontWeight: 600, color: SIGNAL, background: "#EDEAFB", borderRadius: 999, padding: "2px 8px" }}>Soon</span>
-                      )}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                      {mod.body}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
+            );
+          })}
+        </div>
       </div>
 
       {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
