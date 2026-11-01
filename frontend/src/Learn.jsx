@@ -460,8 +460,8 @@ function LessonCover({ lesson, height = COVER_H }) {
   const items = lesson.items || [];
   const sample = items.slice(0, 3);
   const k = height / COVER_H;
-  // one item with a multi-letter label (e.g. "Thank You") is a word lesson, not a letter collage
-  const isSingleWord = sample.length === 1 && String(sample[0].label || "").length > 1;
+  // any word-sized label (more than 2 characters) uses the word cover instead of the letter collage
+  const isSingleWord = sample.some((it) => String(it.label || "").length > 2);
 
   if (lesson.image_id) {
     return <img src={imageSrc(lesson.image_id)} alt="" style={{ width: "100%", height, flexShrink: 0, objectFit: "cover", display: "block" }} />;
