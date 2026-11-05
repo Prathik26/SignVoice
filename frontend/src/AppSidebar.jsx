@@ -19,13 +19,13 @@ const NAV_ITEMS = [
   { key: "recognition", icon: ScanEye, label: "Recognition", enabled: false },
   { key: "translation", icon: Languages, label: "Translation", enabled: false },
   { key: "quiz", icon: ListChecks, label: "Quiz", enabled: false },
-  { key: "progress", icon: TrendingUp, label: "Progress", enabled: false },
+  { key: "progress", icon: TrendingUp, label: "Progress", enabled: true },
 ];
 
 /**
- * Shared left sidebar used by Dashboard, Learn and Profile.
+ * Shared left sidebar used by Dashboard, Learn, Progress and Profile.
  * Props:
- *   current     - "dashboard" | "learn" | "profile"
+ *   current     - "dashboard" | "learn" | "progress" | "profile"
  *   onNavigate  - (key) => void
  *   onLogout    - () => void
  *   onFeedback  - optional; shows "Send feedback" when given

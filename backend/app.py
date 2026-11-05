@@ -36,7 +36,7 @@ def create_app():
     app.register_blueprint(admin_bp, url_prefix="/api/admin")
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
     app.register_blueprint(content_bp, url_prefix="/api")
-    app.register_blueprint(progress_bp, url_prefix="/api/progress")
+    app.register_blueprint(progress_bp)
 
     # --- Mongo indexes (idempotent, run at startup) ---
     ensure_indexes()
@@ -52,4 +52,4 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5000, use_reloader=False)

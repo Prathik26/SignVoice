@@ -4,13 +4,14 @@ import AuthPage from "./AuthPage";
 import Dashboard from "./Dashboard";
 import Profile from "./Profile";
 import Learn from "./Learn";
+import ProgressPage from "./ProgressPage";
 import ForgotPassword from "./ForgotPassword";
 import Admin from "./Admin";
 
 const API_BASE = "http://localhost:5000/api";
 
 export default function App() {
-  // "home" | "auth" | "dashboard" | "profile" | "admin" | "forgot"
+  // "home" | "auth" | "dashboard" | "learn" | "progress" | "profile" | "admin" | "forgot"
   const [view, setView] = useState("home");
   const [authMode, setAuthMode] = useState("login");
   const [checkingSession, setCheckingSession] = useState(true);
@@ -59,6 +60,15 @@ export default function App() {
     return (
       <Learn
         onBack={() => setView("dashboard")}
+        onNavigate={setView}
+        onLogout={() => setView("home")}
+      />
+    );
+  }
+
+  if (view === "progress") {
+    return (
+      <ProgressPage
         onNavigate={setView}
         onLogout={() => setView("home")}
       />

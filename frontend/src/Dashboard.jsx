@@ -48,19 +48,37 @@ const PROGRESS_DATA = [
 ];
 const PROGRESS_COLORS = [SIGNAL, "#EAE7F7"];
 
-export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn }) {
+export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn, onNavigate }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [active, setActive] = useState("dashboard");
   const [hoveredModule, setHoveredModule] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [progressStats, setProgressStats] = useState({ signs_learned: 0, total_signs: 0 });
+  const [progressStats, setProgressStats] = useState({ signs_learned: 0, total_signs: 0, streak: 0, quiz_average: null, next_lesson: null });
 
   // Real numbers from the Learn module instead of the placeholders above
-  const statCards = STATS.map((st) =>
-    st.label === "Signs learned" ? { ...st, value: String(progressStats.signs_learned) } : st
-  );
+  const statCards = STATS.map((st) => {
+    if (st.label === "Signs learned") return { ...st, value: String(progressStats.signs_learned) };
+    if (st.label === "Day streak") return { ...st, value: String(progressStats.streak) };
+    if (st.label === "Quiz average" && progressStats.quiz_average != null) {
+      return { ...st, value: `${progressStats.quiz_average}%` };
+    }
+    return st;
+  });
+
+  const openModule = (key) => {
+    if (key === "learn" && onNavigateLearn) onNavigateLearn();
+    else if (key === "progress" && onNavigate) onNavigate("progress");
+  };
+
+  const { signs_learned, total_signs, next_lesson } = progressStats;
+  const bannerText =
+    signs_learned === 0
+      ? "Pick up your next lesson — no progress yet, start when ready."
+      : next_lesson
+        ? `You've learned ${signs_learned} of ${total_signs} signs. Next up: ${next_lesson}.`
+        : `You've learned all ${total_signs} signs. Great work!`;
   const progressData = [
     { name: "Learned", value: progressStats.signs_learned },
     { name: "Remaining", value: progressStats.total_signs > 0 ? Math.max(progressStats.total_signs - progressStats.signs_learned, 0) : 1 },
@@ -73,9 +91,18 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
       setLoading(false);
       return;
     }
-    fetch(`${API_BASE}/progress`, { headers: { Authorization: `Bearer ${token}` } })
+    const tz = -new Date().getTimezoneOffset();
+    fetch(`${API_BASE}/progress?tz=${tz}`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((d) => setProgressStats({ signs_learned: d.signs_learned || 0, total_signs: d.total_signs || 0 }))
+      .then((d) =>
+        setProgressStats({
+          signs_learned: d.signs_learned || 0,
+          total_signs: d.total_signs || 0,
+          streak: d.streak || 0,
+          quiz_average: d.quiz_average ?? null,
+          next_lesson: d.next_lesson || null,
+        })
+      )
       .catch(() => {});
     fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
@@ -112,6 +139,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
         onNavigate={(key) => {
           if (key === "learn" && onNavigateLearn) onNavigateLearn();
           else if (key === "profile" && onNavigateProfile) onNavigateProfile();
+          else if (key === "progress" && onNavigate) onNavigate("progress");
         }}
         onLogout={handleLogout}
         onFeedback={() => setFeedbackOpen(true)}
@@ -148,7 +176,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
             <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 19, color: PAPER, marginBottom: 6 }}>
               Continue learning
             </div>
-            <div style={{ fontSize: 13, color: MUTED }}>Pick up your next lesson — no progress yet, start when ready.</div>
+            <div style={{ fontSize: 13, color: MUTED }}>{bannerText}</div>
           </div>
           <button
             onClick={() => onNavigateLearn && onNavigateLearn()}
@@ -228,22 +256,22 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
         </div>
 
 
-        {/* Modules as cards — Learn is open, the rest are dimmed until they're built */}
+        {/* Modules as cards — Learn and Progress are open, the rest are dimmed until they're built */}
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
           Modules
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
           {MODULES.map((mod) => {
             const Icon = mod.icon;
-            const live = mod.key === "learn";
+            const live = mod.key === "learn" || mod.key === "progress";
             const isHovered = live && hoveredModule === mod.key;
             return (
               <div
                 key={mod.key}
                 role={live ? "button" : undefined}
                 tabIndex={live ? 0 : undefined}
-                onClick={() => live && onNavigateLearn && onNavigateLearn()}
-                onKeyDown={(e) => { if (live && e.key === "Enter" && onNavigateLearn) onNavigateLearn(); }}
+                onClick={() => live && openModule(mod.key)}
+                onKeyDown={(e) => { if (live && e.key === "Enter") openModule(mod.key); }}
                 onMouseEnter={() => live && setHoveredModule(mod.key)}
                 onMouseLeave={() => setHoveredModule(null)}
                 title={live ? undefined : "Coming soon"}
