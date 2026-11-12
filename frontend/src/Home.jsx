@@ -12,6 +12,8 @@ const AMBER = "#5B8DEF";
 const MUTED = "#8D8AB3";
 const CARD_BORDER = "#E4E1F5";
 
+const NAV_LINK = { color: MUTED, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, textDecoration: "none" };
+
 const FEATURES = [
   { icon: BookOpen, title: "Learn", body: "Structured lessons that build your sign vocabulary." },
   { icon: ScanEye, title: "Recognition", body: "Your webcam reads your signs and converts them to text or voice." },
@@ -37,6 +39,7 @@ export default function Home({ onGetStarted, onLogin }) {
         .hero-learn { color: ${INK}; }
         .hero-practice { color: #4E4599; }
         .hero-communicate { color: ${SIGNAL}; }
+        html { scroll-behavior: smooth; }
         body { display: block !important; place-items: normal !important; }
       `}</style>
       {/* Wave band — starts behind the Get Started button and runs down behind the testimonial */}
@@ -48,12 +51,8 @@ export default function Home({ onGetStarted, onLogin }) {
           SignVoice
         </div>
         <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-          <a
-            href="#contact"
-            style={{ color: MUTED, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, textDecoration: "none" }}
-          >
-            Contact
-          </a>
+          <a href="#about" style={NAV_LINK}>About</a>
+          <a href="#contact" style={NAV_LINK}>Contact</a>
           <button
             onClick={onLogin}
             style={{ background: "none", border: "none", color: INK, fontSize: 14, fontFamily: "'Playfair Display', serif", fontWeight: 600, cursor: "pointer" }}
@@ -90,7 +89,7 @@ export default function Home({ onGetStarted, onLogin }) {
       </div>
       
         {/* Hero */}
-        <section style={{ position: "relative", zIndex: 1 }}>
+        <section id="about" style={{ position: "relative", zIndex: 1 }}>
           <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center", padding: "150px 24px 24px" }}>
             <div style={{ textAlign: "center" }}>
               <h1 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 48, lineHeight: 1.15, color: INK, margin: "0 0 18px" }}>
@@ -164,6 +163,20 @@ export default function Home({ onGetStarted, onLogin }) {
           />
         </div>
 
+        {/* Fade the waves into the About section below */}
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 160,
+            zIndex: 0,
+            pointerEvents: "none",
+            background: `linear-gradient(to bottom, rgba(246,244,252,0) 0%, ${PAPER} 100%)`,
+          }}
+        />
+
         {/* Feature cards */}
         <div style={{ position: "relative", zIndex: 1, maxWidth: 1000, margin: "0 auto", padding: "40px 24px 60px" }}>
           <div className="features-grid" style={{ display: "grid", gap: 16 }}>
@@ -216,7 +229,7 @@ export default function Home({ onGetStarted, onLogin }) {
         </div>
 
         {/* Testimonial */}
-        <div style={{ position: "relative", zIndex: 1, maxWidth: 560, margin: "0 auto", textAlign: "center", padding: "40px 24px 60px" }}>
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 560, margin: "0 auto", textAlign: "center", padding: "40px 24px 110px" }}>
           <div
             style={{
               fontFamily: "'Playfair Display', serif",
@@ -256,17 +269,24 @@ export default function Home({ onGetStarted, onLogin }) {
         </div>
       </div>
 
-      {/* Contact */}
-      <div style={{ background: INK, padding: "48px 24px", textAlign: "center" }} id="contact">
-        <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16, color: PAPER, marginBottom: 8 }}>
-          Get in touch
+      {/* Footer (also the Contact section) */}
+      <div id="contact" style={{ background: INK, borderTop: "2px solid #C4B5FD", position: "relative", zIndex: 1 }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "36px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20, textAlign: "left" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "'Playfair Display', serif", fontWeight: 700, fontSize: 18, color: PAPER }}>
+              <Logo size={28} />
+              SignVoice
+            </div>
+            <div style={{ fontSize: 13, color: "#B9B5DD", marginTop: 8 }}>Learn. Practice. Communicate.</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: "#8D8AB3", marginBottom: 6 }}>Contact</div>
+            <a href="mailto:signvoice.help@gmail.com" style={{ fontSize: 15, color: PAPER, textDecoration: "none" }}>
+              signvoice.help@gmail.com
+            </a>
+          </div>
+          <div style={{ fontSize: 12.5, color: "#8D8AB3" }}>© 2026 SignVoice</div>
         </div>
-        <a
-          href="mailto:hello@signvoice.app"
-          style={{ fontSize: 15, color: SIGNAL, textDecoration: "none" }}
-        >
-          hello@signvoice.app
-        </a>
       </div>
     </div>
   );

@@ -30,6 +30,7 @@ def create_app():
     from admin import admin_bp
     from feedback import feedback_bp
     from progress import progress_bp
+    from contact import contact_bp
     from lessons import content_bp   # learner lessons + image upload/serve (replaces lessons_bp, admin_images_bp, images_bp)
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
@@ -37,6 +38,7 @@ def create_app():
     app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
     app.register_blueprint(content_bp, url_prefix="/api")
     app.register_blueprint(progress_bp)
+    app.register_blueprint(contact_bp)
 
     # --- Mongo indexes (idempotent, run at startup) ---
     ensure_indexes()

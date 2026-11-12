@@ -258,7 +258,7 @@ export default function Dashboard({ onLogout, onNavigateProfile, onNavigateLearn
 
         {/* Modules as cards — Learn and Progress are open, the rest are dimmed until they're built */}
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 16, fontWeight: 600, color: INK, marginBottom: 14 }}>
-          Modules
+          Learning Features
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
           {MODULES.map((mod) => {

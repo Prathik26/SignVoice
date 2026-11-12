@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, TrendingUp, Plus, Trash2, Pencil, X, MessageSquare, Check, UploadCloud } from "lucide-react";
+import { Users, LogOut, LayoutGrid, BookOpen, ListChecks, TrendingUp, Plus, Trash2, Pencil, X, MessageSquare, Mail, Check, UploadCloud } from "lucide-react";
 import Logo from "./Logo";
 
 const INK = "#1E1B4B";
@@ -16,6 +16,7 @@ const TABS = [
   { key: "lessons", label: "Lessons", icon: BookOpen },
   { key: "quiz", label: "Quiz Questions", icon: ListChecks },
   { key: "feedback", label: "Feedback", icon: MessageSquare },
+  { key: "messages", label: "Messages", icon: Mail },
 ];
 
 function authHeaders(token) {
@@ -138,6 +139,7 @@ export default function Admin({ onLogout }) {
         {tab === "lessons" && <LessonsTab token={token} />}
         {tab === "quiz" && <QuizTab token={token} />}
         {tab === "feedback" && <FeedbackTab token={token} />}
+        {tab === "messages" && <MessagesTab token={token} />}
       </div>
     </div>
   );
@@ -760,6 +762,101 @@ function FeedbackTab({ token }) {
               </div>
               <p style={{ fontSize: 14, color: INK, margin: 0, lineHeight: 1.5 }}>{f.message}</p>
               <div style={{ fontSize: 11.5, color: MUTED, marginTop: 8 }}>{new Date(f.created_at).toLocaleString()}</div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Contact messages (from the Contact form on the home page) ----------
+
+function MessagesTab({ token }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("open");
+
+  const load = () => {
+    fetch(`${API_BASE}/contact/admin`, { headers: authHeaders(token) })
+      .then((r) => r.json())
+      .then((data) => setItems(data.messages || []))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(load, []);
+
+  const setStatus = async (id, status) => {
+    await fetch(`${API_BASE}/contact/admin/${id}`, {
+      method: "PUT",
+      headers: authHeaders(token),
+      body: JSON.stringify({ status }),
+    });
+    load();
+  };
+
+  const remove = async (id) => {
+    if (!confirm("Delete this message?")) return;
+    await fetch(`${API_BASE}/contact/admin/${id}`, { method: "DELETE", headers: authHeaders(token) });
+    load();
+  };
+
+  const filtered = items.filter((m) => filter === "all" || m.status === filter);
+
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        {["open", "resolved", "all"].map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            style={{
+              padding: "7px 14px",
+              borderRadius: 20,
+              border: `1px solid ${filter === f ? SIGNAL : CARD_BORDER}`,
+              background: filter === f ? "rgba(124,111,240,0.1)" : "#FFFFFF",
+              color: filter === f ? SIGNAL : MUTED,
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: "pointer",
+              textTransform: "capitalize",
+            }}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p style={{ color: MUTED }}>Loading...</p>
+      ) : filtered.length === 0 ? (
+        <p style={{ color: MUTED, fontSize: 14 }}>No messages here.</p>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {filtered.map((m) => (
+            <Card key={m.id} style={{ padding: "16px 18px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                <div style={{ fontSize: 13.5, color: INK, fontWeight: 600 }}>
+                  {m.name}{" "}
+                  <a href={`mailto:${m.email}`} style={{ color: SIGNAL, fontWeight: 400, textDecoration: "none" }}>
+                    {m.email}
+                  </a>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                  {m.status === "open" ? (
+                    <button onClick={() => setStatus(m.id, "resolved")} title="Mark resolved" style={{ background: "none", border: "none", cursor: "pointer", color: "#2E9E5B" }}>
+                      <Check size={16} />
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: "#2E9E5B", fontWeight: 600 }}>Resolved</span>
+                  )}
+                  <button onClick={() => remove(m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#D14343" }}>
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </div>
+              <p style={{ fontSize: 14, color: INK, margin: 0, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{m.message}</p>
+              <div style={{ fontSize: 11.5, color: MUTED, marginTop: 8 }}>{new Date(m.created_at).toLocaleString()}</div>
             </Card>
           ))}
         </div>
